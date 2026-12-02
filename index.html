@@ -944,7 +944,7 @@ function pintarClave() {
     $('resumen').innerHTML = '';
     $('lista').innerHTML = `<div class="clave-box"><big style="font-size:40px">🔑</big>` +
         `<p>Para guardar los cambios en la nube poné la <b>clave del historial de preparación</b> (la misma que usa el Resumen).</p>` +
-        `<div class="busq"><input id="inpClave" type="password" placeholder="Clave" autocomplete="current-password"><button class="ir" id="btnClave">Entrar</button></div></div>`;
+        `<div class="busq"><input id="inpClave" type="password" placeholder="Clave" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="ir" id="btnClave">Entrar</button></div></div>`;
     const ir = () => { const v = $('inpClave').value.trim(); if (!v) return; try { localStorage.setItem('clave_hist', v); } catch (e) {} refrescar(); };
     $('btnClave').onclick = ir;
     $('inpClave').onkeydown = e => { if (e.key === 'Enter') ir(); };
@@ -1996,7 +1996,7 @@ function pedirClaveStock(mal) {
         o.innerHTML = `<form class="sub-in" style="border-radius:18px;max-width:360px;margin:0 auto;border:1px solid var(--border-bright)">` +
             `<div class="sub-hd"><b>🔒 Clave del stock</b></div>` +
             `<div class="ayuda" style="margin:0 0 10px">${mal ? '❌ Clave incorrecta, probá de nuevo.' : 'Es la misma clave que usás para cambiar stock (Pedidos / Control de Stock). Se pide una sola vez.'}</div>` +
-            `<div class="busq"><input type="password" autocomplete="current-password" placeholder="Clave"><button class="ir">OK</button></div>` +
+            `<div class="busq"><input type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Clave"><button class="ir">OK</button></div>` +
             `<button type="button" class="link-btn" data-x style="margin-top:8px">Cancelar</button></form>`;
         const inp = o.querySelector('input'), fin = v => { o.remove(); res(v); };
         o.querySelector('[data-x]').onclick = () => fin('');

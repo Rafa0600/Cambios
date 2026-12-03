@@ -760,7 +760,7 @@ async function refrescar(conHechos) {
         }
         guardarCache();
     } catch (e) {
-        if (e.clave) return pintarClave();
+        if (e.clave) return pintarClave(true);
         toast('Sin conexión con la nube · muestro lo último guardado');
     } finally { CARGANDO = false; $('btnRefrescar').classList.remove('girando'); }
     pintar();
@@ -965,10 +965,11 @@ function pintar() {
     }).join('');
 }
 
-function pintarClave() {
+function pintarClave(mal) {
     $('resumen').innerHTML = '';
     $('lista').innerHTML = `<div class="clave-box"><big style="font-size:40px">🔑</big>` +
-        `<p>Para guardar los cambios en la nube poné la <b>clave del historial de preparación</b> (la misma que usa el Resumen).</p>` +
+        `<p>Para guardar los cambios en la nube poné la <b>clave del historial de preparación</b> (la misma que usa el Resumen). <b>No es</b> la clave del stock de Ecom.</p>` +
+        (mal ? `<p style="color:#ef4444;font-weight:800">❌ Esa clave no es: probá de nuevo (ojo mayúsculas).</p>` : '') +
         `<div class="busq"><input id="inpClave" type="password" placeholder="Clave" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="ir" id="btnClave">Entrar</button></div></div>`;
     const ir = () => { const v = $('inpClave').value.trim(); if (!v) return; try { localStorage.setItem('clave_hist', v); } catch (e) {} refrescar(); };
     $('btnClave').onclick = ir;

@@ -320,6 +320,29 @@
         .etq-imp .btn2 { height: 44px; font-size: 13.5px; padding: 0 8px; text-align: left; }
         .etq-imp .op-off { opacity: .55; color: var(--green); border-style: dashed; }
         .etq-prevs { display: flex; flex-direction: column; align-items: center; }
+        .etq-top { position: sticky; top: -14px; z-index: 6; background: var(--surface); margin: 0 -14px; padding: 8px 14px 10px;
+            border-bottom: 1px solid var(--border); box-shadow: 0 8px 14px -10px rgba(0,0,0,.6); }
+        .etq-top .etq-imp { margin-top: 8px; }
+        .etq-top .guardar { height: 52px; }
+        .etq-vp { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 10px; }
+        .etq-vp summary { cursor: pointer; color: var(--muted-2); font-size: 13.5px; font-weight: 700; padding: 6px 2px; }
+        .etq-mas-t { font-size: 11.5px; font-weight: 800; color: var(--muted-2); text-transform: uppercase; letter-spacing: .05em; margin: 16px 2px 0; }
+        .fe-auto { width: 100%; text-align: left; height: auto; padding: 10px 12px; font-size: 14.5px; font-weight: 700; }
+        .fe-dir { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: var(--surface-2); border: 1px solid var(--border-bright);
+            border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.35; }
+        .fe-dir div { flex: 1; min-width: 0; } .fe-dir b { display: block; font-size: 14px; }
+        .fe-dir.falta { border-color: rgba(255,170,68,.6); }
+        .alerta-chip { font-size: 13px; margin-left: 2px; }
+        #btnAlertas { position: relative; color: #ffaa44; border-color: rgba(255,170,68,.5); }
+        #btnAlertas[hidden], #btnAlertas i:empty { display: none; }
+        #btnAlertas i { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; background: #ff5252; color: #fff;
+            font-style: normal; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+        .al-card { background: var(--surface-2); border: 1px solid var(--border-bright); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+        .al-card.info { border-color: rgba(64,196,255,.4); }
+        .al-card .al-t { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; }
+        .al-card .al-t small { font-weight: 600; color: var(--muted-2); font-size: 12px; margin-left: auto; }
+        .al-card ul { margin: 6px 0 8px 18px; padding: 0; font-size: 13px; line-height: 1.45; color: var(--text); }
+        .al-card .al-b { display: flex; gap: 6px; flex-wrap: wrap; } .al-card .al-b .btn2 { flex: 1; min-width: 110px; }
         .etq-prev.tk { margin-top: 4px; } #tkPrev { width: 265px; height: 300px; border: 0; transform-origin: top left; display: block; background: #fff; }
         .redactar { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
         .redactar textarea { width: 100%; min-height: 70px; max-height: 160px; border-radius: 12px; border: 1px solid var(--border-bright);
@@ -350,6 +373,7 @@
 <header class="hdr">
     <div class="hdr-top">
         <h1>🔁 <span>Cambios</span></h1>
+        <button class="hdr-btn" id="btnAlertas" title="Errores y avisos" hidden>⚠️<i id="alertasN"></i></button>
         <button class="hdr-btn" id="btnAvisos" title="Avisos al celular">🔕</button>
         <button class="hdr-btn" id="btnRefrescar" title="Actualizar">⟳</button>
     </div>
@@ -730,7 +754,7 @@ async function refrescar(conHechos) {
     try {
         const r = await api('/api/cambios?estado=pendiente');
         PEND = (r.cambios || []).map(normCambio);
-        if (conHechos || TAB === 'hechos' || HECHOS_CARGADOS) {
+        {                                // siempre: los errores de lo ya hecho también se avisan
             const h = await api('/api/cambios?estado=hecho&n=150');
             HECHOS = (h.cambios || []).map(normCambio); HECHOS_CARGADOS = true;
         }
@@ -834,7 +858,7 @@ function cardHTML(c) {
         `<div class="c-top" data-toggle="1">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(c.cuenta.toUpperCase())}</span>` : ''}` +
             `<span class="nick">${esc(c.nick || c.comprador || '—')}</span>` +
             (nMsg ? `<span class="msg-n" title="Tiene mensajes">💬 ${nMsg}</span>` : '') +
-            `<span class="motivo">${m.ico} ${esc(m.txt)}</span>${ecomChk(c)}<span class="chev">⌄</span></div>` +
+            `<span class="motivo">${m.ico} ${esc(m.txt)}</span>${ecomChk(c)}${alertaActiva(c) ? '<span class="alerta-chip" title="Tuvo un error: mirá ⚠️ arriba">⚠️</span>' : ''}<span class="chev">⌄</span></div>` +
         // Cerrada: solo un renglón con las fotos de lo que hay que llevar
         `<div class="c-res" data-toggle="1">${fotos.length ? `<span class="th">${fotos.map(u => `<img loading="lazy" src="${esc(u)}" alt="">`).join('')}</span>` : ''}<span class="tx">${esc(txt)}</span></div>` +
         `<div class="c-det">` +
@@ -916,6 +940,7 @@ function resumenCorto(c) {
 
 function pintar() {
     pintarResumen();
+    pintarAlertas();
     const el = $('lista');
     if (TAB === 'hechos') {
         if (!HECHOS_CARGADOS && !HECHOS.length) { el.innerHTML = '<div class="cargando">Cargando hechos…</div>'; return; }
@@ -1143,15 +1168,69 @@ function pintarForm() {
         // 6 · nota
         h += `<div class="paso"><div class="paso-t"><span class="n">6</span>Nota (opcional)</div>` +
             `<textarea class="nota" id="fNota" placeholder="Ej: le escribí por mensaje · pasar después de las 14 · el otro paquete es el #12">${esc(F.nota || '')}</textarea></div>`;
+        // 7 · etiqueta y caso: al guardar se hace todo de una (se puede destildar)
+        if (F._nuevo) h += `<div class="paso listo" id="fEtq"></div>`;
     }
     $('form').innerHTML = h;
-    // Botón guardar
+    if (F._nuevo && tieneVenta && !F._etq) cargarEtqForm();
+    if (F._nuevo && tieneVenta && F.motivo) pintarEtqForm();
+    pintarBotonGuardar();
+}
+function pintarBotonGuardar() {
+    if (!F) return;
+    const tieneVenta = !!F.venta;
     const btn = $('btnGuardar'), listo = tieneVenta && F.motivo && pasoArticulosListo();
+    const E = F._nuevo && F._etq, im = E && E.imp;
+    const que = !im || !im.auto ? 'Guardar' : (im.grande || im.oficina) ? '🖨️ Guardar e imprimir' : 'Guardar y crear caso';
     btn.disabled = !listo;
     btn.textContent = !tieneVenta ? 'Buscá el comprador' : !F.motivo ? 'Elegí qué pasó'
         : !pasoArticulosListo() ? (F.motivo === 'cambio' ? 'Elegí el talle/color nuevo' : F.motivo === 'articulo' ? 'Elegí el artículo nuevo'
             : F.motivo === 'fallado' ? 'Marcá cuál vino fallado' : 'Elegí qué mandarle')
-        : `${F._nuevo ? 'Guardar' : 'Guardar cambios'} · ${relDia(F.fecha) ? relDia(F.fecha) + ' ' : ''}${nombreDia(F.fecha)}`;
+        : `${F._nuevo ? que : 'Guardar cambios'} · ${relDia(F.fecha) ? relDia(F.fecha) + ' ' : ''}${nombreDia(F.fecha)}`;
+}
+// Paso 7 del formulario: busca la dirección y el valor en ML apenas se elige la compra
+function cargarEtqForm() {
+    const E = F._etq = { cargando: true, abierto: false, tocado: {}, sid: '', tapada: false,
+        imp: { auto: true, grande: true, oficina: true, ecom: true, hecho: true },
+        f: { tel: '', valor: '', nombre: '', zona: '', calle: '', ref: '', cp: '' } };
+    const yo = F;
+    E.promesa = datosEtiqueta(F).then(d => {
+        const f = { ...d.f };
+        Object.keys(E.tocado).forEach(k => { f[k] = E.f[k]; });          // lo que ya escribió manda
+        Object.assign(E, { f, sid: d.sid, tapada: d.tapada, cargando: false, abierto: d.tapada || !f.zona });
+    }).catch(() => { E.cargando = false; E.abierto = true; })
+      .finally(() => { if (F === yo && F._etq === E) { pintarEtqForm(); pintarBotonGuardar(); } });
+}
+function pintarEtqForm() {
+    const box = $('fEtq'); if (!box || !F || !F._etq) return;
+    const E = F._etq, f = E.f, im = E.imp;
+    let h = `<div class="paso-t"><span class="n">7</span>Etiqueta y caso de Flex</div>` +
+        `<button class="btn2 fe-auto${im.auto ? ' on' : ''}" data-fauto="1">${im.auto ? '☑' : '☐'} Al guardar: crear el caso e imprimir</button>`;
+    if (im.auto) {
+        const inp = (k, lbl, extra) => `<label>${lbl}</label><input data-fe="${k}" value="${esc(f[k] || '')}" ${extra || ''}>`;
+        h += `<div class="etq-form"><div class="etq-fila"><div>${inp('tel', '📞 Teléfono (si lo tenés)', 'inputmode="tel" placeholder="Opcional"')}</div>` +
+            `<div>${inp('valor', '💵 Valor $ (para el caso)', 'inputmode="numeric"' + (E.cargando ? ' placeholder="buscando…"' : ''))}</div></div>`;
+        if (E.cargando) h += `<div class="fe-dir"><div>📍 Buscando la dirección en Mercado Libre…</div></div>`;
+        else if (!E.abierto) h += `<div class="fe-dir${!f.zona || !f.calle ? ' falta' : ''}"><div><b>📍 ${esc(f.zona || 'Falta la zona')}</b>` +
+            `${esc([f.calle, f.ref, f.cp ? 'CP ' + f.cp : ''].filter(Boolean).join(' · ') || 'Falta la dirección')}</div><button class="btn2" data-fedir="1" title="Cambiar la dirección">✏️</button></div>`;
+        else h += (E.tapada ? `<div class="chat-aviso" style="margin-top:8px">Mercado Libre ya no muestra la dirección: completala.</div>` : '') +
+            inp('nombre', 'Destinatario') + inp('zona', 'Zona (como en Flex: "CABA - San Telmo")') + inp('calle', 'Dirección') +
+            `<div class="etq-fila"><div style="flex:2">${inp('ref', 'Piso / depto / referencia')}</div><div>${inp('cp', 'CP', 'inputmode="numeric"')}</div></div>`;
+        h += `</div><div class="etq-imp" id="fEtqOpc">${opcionesHTML(F, im)}</div>`;
+    } else h += `<div class="ayuda">Queda guardado; la etiqueta y el caso los hacés después desde la tarjeta (🏷️).</div>`;
+    box.innerHTML = h;
+}
+// Recién guardado: crear caso + imprimir + descontar + hecho (lo hace la nube)
+async function procesarNuevo(c, E) {
+    const { lleva, retira } = detalleTexto(c);
+    ETQ = { c, sid: E.sid, tapada: E.tapada, llevaAuto: lleva.join('\n'),
+        imp: { grande: E.imp.grande, oficina: E.imp.oficina, ecom: E.imp.ecom && descPendiente(c), hecho: E.imp.hecho },
+        f: { ...E.f, fecha: c.fecha, lleva: lleva.join('\n'), retira: retira.join('\n'), nota: '', urgente: false } };
+    if (!String(ETQ.f.zona || '').trim() || !numValor(ETQ.f.valor)) {     // falta algo para el caso: se completa en la pantalla de la etiqueta
+        $('sub').classList.add('open'); pintarEtiqueta();
+        return toast(!numValor(ETQ.f.valor) ? '💵 Falta el valor para el caso' : '📍 Falta la zona: completala y tocá el botón');
+    }
+    await etqAccion(true, null);
 }
 function pasoArticulosListo() {
     if (!F || !F.motivo) return false;
@@ -1266,6 +1345,8 @@ $('form').addEventListener('input', e => {
         _sugT = setTimeout(() => buscar(v, true), 650);        // autocompletar mientras escribe
     }
     if (e.target.id === 'fNota' && F) F.nota = e.target.value;
+    const fe = e.target.dataset && e.target.dataset.fe;
+    if (fe && F && F._etq) { F._etq.f[fe] = e.target.value; F._etq.tocado[fe] = true; }
 });
 $('form').addEventListener('keydown', e => { if (e.target.id === 'fBusq' && e.key === 'Enter') { clearTimeout(_sugT); buscar(e.target.value); } });
 $('form').addEventListener('change', e => {
@@ -1277,6 +1358,13 @@ $('form').addEventListener('change', e => {
 });
 $('form').addEventListener('click', async e => {
     const t = e.target;
+    // paso 7 (etiqueta y caso)
+    if (F && F._etq) {
+        if (t.closest('[data-fauto]')) { F._etq.imp.auto = !F._etq.imp.auto; pintarEtqForm(); return pintarBotonGuardar(); }
+        if (t.closest('[data-fedir]')) { F._etq.abierto = true; return pintarEtqForm(); }
+        const fi = t.closest('#fEtq [data-imp]');
+        if (fi) { if (fi.disabled) return; F._etq.imp[fi.dataset.imp] = !F._etq.imp[fi.dataset.imp]; $('fEtqOpc').innerHTML = opcionesHTML(F, F._etq.imp); return pintarBotonGuardar(); }
+    }
     if (t.closest('#fBuscar')) { clearTimeout(_sugT); return buscar($('fBusq').value); }
     if (t.closest('#fPegar')) {
         let txt = '';
@@ -1288,7 +1376,7 @@ $('form').addEventListener('click', async e => {
         if (!v) return toast('No hay nada copiado');
         $('fBusq').value = v; clearTimeout(_sugT); return buscar(v);
     }
-    if (t.closest('#fOtra')) { F.venta = ''; F.items = []; F.motivo = ''; F.con = null; BUSQ = { seq: BUSQ.seq + 1, sug: [], compras: null, comprador: null, estado: '', error: '' }; pintarForm(); return; }
+    if (t.closest('#fOtra')) { F._etq = null; F.venta = ''; F.items = []; F.motivo = ''; F.con = null; BUSQ = { seq: BUSQ.seq + 1, sug: [], compras: null, comprador: null, estado: '', error: '' }; pintarForm(); return; }
     const sg = t.closest('[data-sug]'); if (sg) return elegirComprador(BUSQ.sug[+sg.dataset.sug]);
     const cp = t.closest('[data-compra]'); if (cp) return elegirCompra(+cp.dataset.compra);
     const mo = t.closest('[data-motivo]');
@@ -1323,7 +1411,9 @@ $('form').addEventListener('click', async e => {
 $('btnGuardar').onclick = async () => {
     if (!F || $('btnGuardar').disabled) return;
     const n = $('fNota'); if (n) F.nota = n.value.trim();
-    const { _nuevo, ...datos } = F;
+    const E = F._nuevo && F._etq ? F._etq : null;
+    if (E && E.imp.auto && E.cargando) { $('btnGuardar').textContent = 'Buscando la dirección…'; await E.promesa; }
+    const { _nuevo, _etq, ...datos } = F;
     datos.items = (datos.items || []).map(i => {
         const o = { sku: i.sku || '', n: i.n, c: i.c || '', t: i.t || '', img: i.img || '', q: +i.q || 1 };
         if (i.qv) o.qv = +i.qv;
@@ -1336,6 +1426,7 @@ $('btnGuardar').onclick = async () => {
     if (CON_NUEVO.has(datos.motivo)) datos.items.forEach(i => delete i.sel);
     else datos.items.forEach(i => delete i.nuevo);
     datos.extra = datos.extra || {};          // caso de Flex / descuento de Ecom: se conservan al editar
+    if (E && !E.cargando) datos.extra.etq = Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(E.f[k] || '')]));   // teléfono, valor, dirección
     if (datos.motivo !== 'confusion' && datos.motivo !== 'otracosa') datos.con = null;
     const btn = $('btnGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
     try {
@@ -1344,6 +1435,7 @@ $('btnGuardar').onclick = async () => {
         cerrarForm();
         toast(`✓ Guardado para el ${nombreDia(c.fecha)}`);
         if (TAB !== 'pend') cambiarTab('pend');
+        if (E && E.imp.auto) procesarNuevo(c, E);
     } catch (e) {
         btn.disabled = false;
         toast(e.clave ? 'Falta la clave de la nube' : 'No se pudo guardar · revisá la conexión y probá de nuevo');
@@ -1400,7 +1492,7 @@ function pintarBusquedaArt() {
         : lista.map(a => `<button class="art-res" data-tit="${esc(a.tit)}">${a.img ? `<img loading="lazy" src="${esc(a.img)}" alt="">` : '<span class="sinf">👕</span>'}` +
             `<span class="tx"><b>${esc(a.tit)}</b><small>${a.n} variantes · ${a.stock > 0 ? `stock ${a.stock}` : 'sin stock'}</small></span></button>`).join('');
 }
-function cerrarSub() { $('sub').classList.remove('open'); PICK = null; ETQ = null; $('subIn').onclick = null; $('subIn').oninput = null; }
+function cerrarSub() { $('sub').classList.remove('open'); PICK = null; ETQ = null; $('subIn').onclick = null; $('subIn').oninput = null; delete $('subIn').dataset.panel; }
 $('sub').addEventListener('click', e => { if (e.target === $('sub') || e.target.closest('[data-cerrar]')) cerrarSub(); });
 function pintarPicker() {
     const it = F.items[PICK.k] || { n: '', c: '', t: '', sku: '' };
@@ -1597,10 +1689,9 @@ const fechaLargaIso = iso => { const [y, m, d] = String(iso).split('-').map(Numb
 const dmyIso = iso => { const [y, m, d] = String(iso).split('-'); return `${d}/${m}/${y}`; };
 
 let ETQ = null;
-async function abrirEtiqueta(c) {
-    ETQ = { c };
-    $('subIn').innerHTML = `<div class="sub-hd"><b>🏷️ Etiqueta de cambio</b><button class="hdr-btn" data-cerrar>✕</button></div><div class="cargando">Buscando la dirección en Mercado Libre…</div>`;
-    $('sub').classList.add('open');
+// Dirección y valor de la venta (de Mercado Libre) para la etiqueta y el caso.
+// Si ya se guardaron a mano (extra.etq: teléfono, valor, dirección…), mandan esos.
+async function datosEtiqueta(c) {
     const cta = CUENTAS.find(x => x.nombre === c.cuenta);
     let sh = null, orders = [];
     if (cta && c.venta) {
@@ -1616,24 +1707,38 @@ async function abrirEtiqueta(c) {
             if (sid) sh = await mlGet(cta, `/api/shipments/${sid}`);
         } catch (e) {}
     }
-    if (!ETQ || ETQ.c !== c) return;
     const ra = (sh && sh.receiver_address) || {};
     const calle = ra.street_name ? `${ra.street_name} ${ra.street_number || ''}`.trim() : (ra.address_line || '');
     const tapada = !calle || /\*\*/.test(calle);
     const valor = orders.reduce((a, o) => a + (Number(o.total_amount) || 0), 0);
-    const { lleva, retira } = detalleTexto(c);
-    ETQ.sid = sh ? String(sh.id) : String(c.envio || '');
-    ETQ.tapada = tapada;
-    ETQ.llevaAuto = lleva.join('\n');
-    // qué hace el botón: todo marcado (lo que no aplica, apagado); se destilda lo que no se quiera
-    ETQ.imp = { grande: true, oficina: true, ecom: descPendiente(c), hecho: c.estado !== 'hecho' };
-    ETQ.f = {
+    const f = {
         nombre: ra.receiver_name || c.comprador || c.nick || '',
         zona: (ra.city || ra.neighborhood) ? zonaDetallada(nombreDe(ra.neighborhood), nombreDe(ra.city), ra.zip_code) : '',
         calle: tapada ? '' : calle, ref: limpiarRef(ra.comment), cp: ra.zip_code || '',
-        valor: valor ? String(Math.round(valor)) : '', fecha: c.fecha,
-        lleva: lleva.join('\n'), retira: retira.join('\n'), nota: '', urgente: false,
+        valor: valor ? String(Math.round(valor)) : '', tel: '',
     };
+    const g = (c.extra && c.extra.etq) || {};              // lo que se cargó a mano antes
+    ETQ_CAMPOS.forEach(k => { if (g[k]) f[k] = g[k]; });
+    return { sid: sh ? String(sh.id) : String(c.envio || ''), tapada: tapada && !g.calle, f };
+}
+const ETQ_CAMPOS = ['nombre', 'zona', 'calle', 'ref', 'cp', 'valor', 'tel'];
+const numValor = v => Math.round(Number(String(v || '').replace(/\./g, '').split(',')[0].replace(/\D/g, '')) || 0);
+async function abrirEtiqueta(c, op) {
+    ETQ = { c };
+    $('subIn').innerHTML = `<div class="sub-hd"><b>🏷️ Etiqueta de cambio</b><button class="hdr-btn" data-cerrar>✕</button></div><div class="cargando">Buscando la dirección en Mercado Libre…</div>`;
+    $('sub').classList.add('open');
+    const d = await datosEtiqueta(c);
+    if (!ETQ || ETQ.c !== c) return;
+    const { lleva, retira } = detalleTexto(c);
+    ETQ.sid = d.sid; ETQ.tapada = d.tapada;
+    ETQ.llevaAuto = lleva.join('\n');
+    // qué hace el botón: todo marcado (lo que no aplica, apagado); se destilda lo que no se quiera
+    ETQ.imp = { grande: true, oficina: true, ecom: descPendiente(c), hecho: c.estado !== 'hecho' };
+    if (op && op.soloFallas) {          // "Reintentar" desde ⚠️: solo lo que no salió
+        const P = (((c.extra || {}).tarea) || {}).pasos || {};
+        ['grande', 'oficina'].forEach(k => { ETQ.imp[k] = !!(P[k] && P[k].estado !== 'impresa'); });
+    }
+    ETQ.f = { ...d.f, fecha: c.fecha, lleva: lleva.join('\n'), retira: retira.join('\n'), nota: '', urgente: false };
     pintarEtiqueta();
 }
 
@@ -1667,7 +1772,8 @@ function etiquetaHTML(f, caso, c) {
 .casoG b{display:block;font-family:Consolas,monospace;font-weight:900;font-size:${mm(11)};line-height:1;letter-spacing:.02em}
 .casoG + .foot{margin-top:${mm(2)}}
 .ban + .casoG{margin-top:${mm(2.5)}}`;
-    const info = [f.ref ? esc(f.ref) : '', f.cp ? `<b>CP:</b> ${esc(f.cp)}` : ''].filter(Boolean).join(' · ');
+    const info = [f.ref ? esc(f.ref) : '', f.cp ? `<b>CP:</b> ${esc(f.cp)}` : ''].filter(Boolean).join(' · ') +
+        (f.tel ? `<br><b>Tel:</b> ${esc(f.tel)}` : '');
     const body = `<div class="e"><div class="troq"><div class="tipo">↻ CAMBIO ↻</div>${fl ? `<div class="tf">${esc(fl)}</div>` : ''}</div>` +
         (fl ? `<div class="f2">${esc(fl)}</div>` : '') +
         `<div class="nom"><span>Destinatario</span>${esc(f.nombre || '—')}</div>` +
@@ -1711,6 +1817,7 @@ function ticketHTML(f, caso, c) {
         `<div class="caso"><small>CASO</small><b>${esc(caso || '#…')}</b></div>` +
         `<div class="l">Entrega: <b>${esc(f.fecha ? fechaLargaIso(f.fecha) : '')}</b></div>` +
         `<div class="l"><b>${esc(f.nombre || '')}</b>${c.nick ? ' · ' + esc(c.nick) : ''}${c.cuenta ? ' · ' + esc(c.cuenta.toUpperCase()) : ''}</div>` +
+        (f.tel ? `<div class="l">Tel: <b>${esc(f.tel)}</b></div>` : '') +
         `<div class="l">${esc(f.zona || '')}</div>` +
         `<div class="sec"><h4>LLEVAR</h4>${its.join('') || '<div class="it">—</div>'}</div>` +
         (f.nota ? `<div class="nota">${esc(f.nota)}</div>` : '') +
@@ -1719,8 +1826,8 @@ function ticketHTML(f, caso, c) {
 }
 
 // Las 4 opciones (tildadas = se hacen al tocar el botón)
-function opcionesHTML() {
-    const { c } = ETQ, im = ETQ.imp, yaDesc = !descPendiente(c), hecho = c.estado === 'hecho';
+function opcionesHTML(c = ETQ.c, im = ETQ.imp) {
+    const yaDesc = !descPendiente(c), hecho = c.estado === 'hecho';
     const op = (k, txt, off, offTxt) => off
         ? `<button class="btn2 op-off" data-imp="${k}" disabled>✓ ${offTxt}</button>`
         : `<button class="btn2${im[k] ? ' on' : ''}" data-imp="${k}">${im[k] ? '☑' : '☐'} ${txt}</button>`;
@@ -1743,24 +1850,28 @@ function pintarEtiqueta() {
     const { c, f } = ETQ, x = c.extra || {}, caso = x.caso && x.caso.id;
     const inp = (k, lbl, extra) => `<label>${lbl}</label><input data-etq="${k}" value="${esc(f[k])}" ${extra || ''}>`;
     $('subIn').innerHTML = `<div class="sub-hd"><b>🏷️ Etiqueta de cambio</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
-        (ETQ.tapada ? `<div class="chat-aviso">Mercado Libre ya no muestra la dirección de esta venta: completala a mano.</div>` : '') +
+        // arriba y fijo: el botón y qué hace
+        `<div class="etq-top"><button class="guardar" id="etqImprimir">${textoBotonEtq()}</button>` +
+            `<div class="etq-imp" id="etqOpc">${opcionesHTML()}</div>` +
+            `<div class="ayuda" id="etqEstado" style="text-align:center;margin:6px 0 0">${caso ? `Caso <b style="color:var(--text)">${esc(caso)}</b> ya creado en Flex.` : `Se crea el caso en Flex (Cambio, vence el ${esc(dmyIso(f.fecha))}).`}</div></div>` +
+        (ETQ.tapada ? `<div class="chat-aviso" style="margin-top:10px">Mercado Libre ya no muestra la dirección de esta venta: completala a mano.</div>` : '') +
         `<div class="etq-form">` +
+        // lo que más se escribe
+        `<div class="etq-fila"><div>${inp('tel', '📞 Teléfono (si lo tenés)', 'inputmode="tel" placeholder="Opcional"')}</div><div>${inp('valor', '💵 Valor $ (para el caso)', 'inputmode="numeric"')}</div></div>` +
+        `<div class="etq-mas-t">Dirección y lo demás</div>` +
         inp('nombre', 'Destinatario') + inp('zona', 'Zona (como en Flex: "CABA - San Telmo")') + inp('calle', 'Dirección') +
-        inp('ref', 'Piso / depto / referencia') +
-        `<div class="etq-fila"><div>${inp('cp', 'CP', 'inputmode="numeric"')}</div><div>${inp('valor', 'Valor $ (para el caso)', 'inputmode="numeric"')}</div></div>` +
+        `<div class="etq-fila"><div style="flex:2">${inp('ref', 'Piso / depto / referencia')}</div><div>${inp('cp', 'CP', 'inputmode="numeric"')}</div></div>` +
         `<label>Día de entrega</label><input data-etq="fecha" type="date" value="${esc(f.fecha)}">` +
         `<label>📦 Llevarle <span class="etq-dnd">va en el ticket de la oficina y en Flex</span></label><textarea data-etq="lleva" rows="2">${esc(f.lleva)}</textarea>` +
         (c.traer ? `<label>↩ Retirar <span class="etq-dnd">va solo en el caso de Flex (para reconocer el paquete cuando vuelve)</span></label><textarea data-etq="retira" rows="2">${esc(f.retira)}</textarea>` : '') +
         inp('nota', 'Nota en la etiqueta (opcional)') +
         `<label class="etq-chk"><input type="checkbox" data-etq="urgente" ${f.urgente ? 'checked' : ''}> !! URGENTE !!</label></div>` +
-        `<div class="etq-imp" id="etqOpc">${opcionesHTML()}</div>` +
-        `<div class="etq-prevs"><div class="etq-prev"><iframe id="etqPrev" title="Etiqueta"></iframe></div>` +
-            `<div class="etq-prev tk"><iframe id="tkPrev" title="Ticket"></iframe></div></div>` +
-        `<div class="ayuda" style="text-align:center">${caso ? `Caso <b style="color:var(--text)">${esc(caso)}</b> ya creado en Flex.` : `Se crea el caso en Flex (Cambio, vence el ${esc(dmyIso(f.fecha))}).`}</div>` +
-        `<div class="etq-btns"><button class="guardar" id="etqImprimir">${textoBotonEtq()}</button>` +
-        (caso ? '' : `<button class="link-btn" id="etqSoloCaso">Solo crear el caso (sin imprimir)</button>`) +
-        `<div class="ayuda" id="etqEstado" style="text-align:center"></div></div>`;
-    refrescarPrev();
+        (caso ? '' : `<div class="etq-btns"><button class="link-btn" id="etqSoloCaso">Solo crear el caso (sin imprimir)</button></div>`) +
+        // abajo y cerrada: cómo va a quedar
+        `<details class="etq-vp" id="etqVp"><summary>👁 Ver cómo queda (vista previa)</summary>` +
+            `<div class="etq-prevs"><div class="etq-prev"><iframe id="etqPrev" title="Etiqueta"></iframe></div>` +
+            `<div class="etq-prev tk"><iframe id="tkPrev" title="Ticket"></iframe></div></div></details>`;
+    $('etqVp').addEventListener('toggle', () => { if ($('etqVp').open) refrescarPrev(); });
     $('subIn').onclick = async e => {
         const ib = e.target.closest('[data-imp]');
         if (ib) {
@@ -1778,7 +1889,7 @@ function pintarEtiqueta() {
     $('subIn').oninput = e => {
         const k = e.target.dataset && e.target.dataset.etq; if (!k || !ETQ) return;
         ETQ.f[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-        clearTimeout(ETQ._t); ETQ._t = setTimeout(refrescarPrev, 250);
+        clearTimeout(ETQ._t); ETQ._t = setTimeout(() => { if ($('etqVp') && $('etqVp').open) refrescarPrev(); }, 250);
     };
 }
 function refrescarPrev() {
@@ -1807,7 +1918,7 @@ function cartelPasos(titulo) {
         paso(k, ico, txt, det) {
             let r = filas[k];
             if (!r) { r = filas[k] = document.createElement('div'); o.querySelector('.cartel-lista').appendChild(r); }
-            r.className = 'cartel-fila ' + (ico === '✅' ? 'ok' : /[⏳🖨]/u.test(ico) ? 'esp' : 'mal');
+            r.className = 'cartel-fila ' + (ico === '✅' ? 'ok' : /[⏳🖨🔄]/u.test(ico) ? 'esp' : 'mal');
             r.innerHTML = `<span class="cartel-ico">${ico}</span><div><b>${esc(txt)}</b>${det ? `<small>${det}</small>` : ''}</div>`;
         },
         quitar(k) { if (filas[k]) { filas[k].remove(); delete filas[k]; } },
@@ -1825,7 +1936,7 @@ function pasosEcom(R, c, res) {
     const ct = i => esc([i.c, i.t ? 'T: ' + i.t : ''].filter(Boolean).join(' · '));
     if (res.nada) R.paso('ecom', '✅', 'Ecom: ya estaba descontado');
     (res.okN || []).forEach(i => { const a = de(i.sku); R.paso('ecom-' + i.sku, '✅', a.n,
-        `${ct(a)}<br>Ecom −${+i.q || 1} · quedó <b>${esc(i.despues)}</b> <span class="cartel-sku">(antes ${esc(i.antes)} · SKU ${esc(i.sku)})</span>`); });
+        `${ct(a)}<br>${i.previo ? 'Ya estaba descontado en Ecom (no se repitió)' : `Ecom −${+i.q || 1} · quedó <b>${esc(i.despues)}</b>`} <span class="cartel-sku">(antes ${esc(i.antes)} · SKU ${esc(i.sku)})</span>`); });
     (res.mal || []).forEach(i => { const a = de(i.sku); R.paso('ecom-' + i.sku, '❌', a.n,
         `${ct(a)}<br>No se pudo descontar de Ecom: ${esc(i.error || 'error')} <span class="cartel-sku">SKU ${esc(i.sku)}</span>`); });
     sale.filter(i => !i.sku).forEach((a, k) => R.paso('ecom-sin' + k, '⚠️', a.n, `${ct(a)}<br>No tiene SKU: descontalo a mano en Ecom`));
@@ -1834,11 +1945,13 @@ function pasosEcom(R, c, res) {
 function pintarTarea(R, c, info) {
     const x = c.extra || {}, t = x.tarea; if (!t) return;
     const P = t.pasos || {}, hh = v => v ? String(v).slice(11, 16) : '';
+    const hms = ms => ms ? new Date(ms).toLocaleTimeString('es-AR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '';
     const NOM = { grande: 'Etiqueta grande', oficina: 'Ticket de la oficina' };
     const DONDE = { grande: 'la etiquetera de la oficina', oficina: 'la ticketera de la oficina' };
     if (P.caso) {
         const st = P.caso;
         if (st.estado === 'pendiente') R.paso('caso', '⏳', 'Creando el caso en Flex…');
+        else if (st.estado === 'reintentar') R.paso('caso', '🔄', 'Flex no respondió: se vuelve a probar sola', `${esc(st.error || '')}<br>Intento ${(st.intentos || 0) + 1} a las ${hms(st.prox)} · después se imprime y se descuenta.`);
         else if (st.estado === 'ok') R.paso('caso', '✅', `Caso ${st.id} ${st.dup ? 'ya estaba abierto en Flex' : 'creado en Flex'}`, esc(info.casoDet || ''));
         else R.paso('caso', '❌', 'No se pudo crear el caso en Flex', esc(st.error || '') + '<br>No se imprimió ni se descontó nada.');
     } else if (info.conCaso && x.caso) R.paso('caso', '✅', `Caso ${x.caso.id}`, 'Ya estaba creado en Flex');
@@ -1853,16 +1966,18 @@ function pintarTarea(R, c, info) {
             error: ['❌', `${NOM[k]}: error al imprimir`, esc(st.error || '')],
             sinrespuesta: ['⚠️', `${NOM[k]}: la impresora nunca contestó`, ''],
             nohecho: ['➖', `${NOM[k]}: no se hizo`, ''],
+            reintentar: ['🔄', `${NOM[k]}: se vuelve a mandar sola`, `${st.ultimo === 'offline' ? 'La impresora no contestó' : 'Falló: ' + esc(st.error || '')} · intento ${(st.intentos || 0) + 1} a las ${hms(st.prox)}`],
         }[st.estado] || ['⚠️', NOM[k], esc(st.estado)];
         R.paso(k, E[0], E[1], E[2]);
     }
     if (P.ecom) {
         const st = P.ecom;
         if (st.estado === 'pendiente' || st.estado === 'enviando') R.paso('ecom', '⏳', 'Descontando de Ecom…');
+        else if (st.estado === 'verificar') R.paso('ecom', '🔄', 'Ecom: revisando si entró…', `Se fija en Movimientos de Ecom y, si no entró, lo manda (nunca dos veces).${st.prox ? ' Próximo intento ' + hms(st.prox) + '.' : ''}`);
         else if (st.res) pasosEcom(R, c, st.res);
         else if (st.estado === 'clave') R.paso('ecom', '❌', 'Clave del stock incorrecta', 'No se descontó nada. Tocá ➖ Ecom y poné la clave de nuevo.');
         else if (st.estado === 'sinclave') R.paso('ecom', '⚠️', 'Ecom: no se descontó', 'Faltó la clave del stock. Tocá ➖ Ecom.');
-        else if (st.estado === 'revisar') R.paso('ecom', '⚠️', 'Ecom: no se sabe si se descontó', 'Se cortó mientras se mandaba: fijate en Movimientos de Ecom antes de reintentar.');
+        else if (st.estado === 'revisar') R.paso('ecom', '⚠️', 'Ecom: no se pudo confirmar', 'Movimientos de Ecom no contestó. Si reintentás, antes se fija si ya entró: no se descuenta dos veces.');
         else if (st.estado === 'nohecho') R.paso('ecom', '➖', 'Ecom: no se descontó', 'Primero tiene que estar el caso.');
         else R.paso('ecom', '❌', 'Ecom: no se pudo descontar', esc(st.error || st.estado));
     }
@@ -1873,14 +1988,9 @@ function tareaAbierta(c) { const t = (c.extra || {}).tarea; return !!(t && !t.fi
 // Le pide a la NUBE que haga los pasos (caso, imprimir, Ecom, hecho): sigue aunque se cierre la app
 async function pedirProceso(c, pasos, titulo, info) {
     let hdrs = {};
-    if (pasos.ecom && pasos.ecom.length) {
-        const k = claveStock() || await pedirClaveStock(false);
+    if (pasos.ecom && pasos.ecom.length) {          // la nube tiene su propia clave del stock; la del celu va si está
+        const k = claveStock();
         if (k) hdrs = { 'X-Clave-Stock': k };
-        else {
-            delete pasos.ecom; delete pasos.motivo; delete pasos.hecho;
-            toast('Sin la clave del stock no se descuenta de Ecom');
-            if (!Object.keys(pasos).length) return;
-        }
     }
     const R = cartelPasos(titulo);
     R.paso('nube', '⏳', 'Mandando a la nube…');
@@ -1925,20 +2035,25 @@ async function seguirTarea(c, R, info) {
 }
 
 async function etqAccion(imprimir, btn) {
-    const { c, f } = ETQ;
-    const valor = Math.round(Number(String(f.valor || '').replace(/\./g, '').split(',')[0].replace(/\D/g, '')) || 0);
-    const x = c.extra || {};
-    if (!x.caso) {
-        if (!f.zona.trim()) return toast('📍 Falta la zona');
+    let { c, f } = ETQ;
+    const valor = numValor(f.valor);
+    if (!(c.extra || {}).caso) {
+        if (!String(f.zona || '').trim()) return toast('📍 Falta la zona');
         if (!valor) return toast('💵 Falta el valor (lo pide el caso de Flex)');
     }
+    // teléfono / dirección / valor escritos a mano: quedan guardados en el cambio (para reimprimir igual)
+    const g = (c.extra && c.extra.etq) || {};
+    if (ETQ_CAMPOS.some(k => String(f[k] || '') !== String(g[k] || ''))) {
+        try { c = await guardarEnNube({ ...c, extra: { ...(c.extra || {}), etq: Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(f[k] || '')])) } }); ETQ.c = c; reemplazar(c); } catch (e) {}
+    }
+    const x = c.extra || {};
     if (tareaAbierta(c)) toast('Ya se está haciendo en la nube');
     const caso = (x.caso && x.caso.id) || '%%CASO%%';          // la nube pone el número cuando crea el caso
     const pasos = {};
     if (!x.caso) {
         // " ; " separa artículos (una coma puede ser parte del nombre): Envíos Flex los muestra uno por renglón
         const lista = t => t.split('\n').map(x => x.trim()).filter(Boolean).join(' ; ');
-        const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.nota]
+        const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.tel ? 'Tel: ' + f.tel : '', f.nota]
             .filter(Boolean).join(' · ').slice(0, 450);
         pasos.caso = { shippingId: ETQ.sid || ('MAN-' + Date.now()), orderId: c.venta || '', comprador: c.nick || f.nombre,
             zona: f.zona.trim(), cuenta: c.cuenta || '', tipo: 'cambio', valor: String(valor), fechaEstimada: dmyIso(f.fecha),
@@ -1952,7 +2067,7 @@ async function etqAccion(imprimir, btn) {
         if (ETQ.imp.hecho && c.estado !== 'hecho') pasos.hecho = true;
     }
     if (!Object.keys(pasos).length) return toast('Nada para hacer');
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
     await pedirProceso(c, pasos, `↻ Cambio · ${c.nick || f.nombre || ''}`, {
         conCaso: true,
         casoDet: `Cambio · vence el ${dmyIso(f.fecha)} · $ ${valor.toLocaleString('es-AR')}`,
@@ -1961,10 +2076,11 @@ async function etqAccion(imprimir, btn) {
             if (cf.estado === 'hecho' || tareaAbierta(cf)) return cerrarSub();
             const P = ((cf.extra || {}).tarea || {}).pasos || {};
             ['grande', 'oficina'].forEach(k => { if (P[k] && P[k].estado === 'impresa') ETQ.imp[k] = false; });   // si reintenta, no se repite
-            ETQ.c = cf; ETQ.imp.ecom = descPendiente(cf); pintarEtiqueta();
+            ETQ.c = cf; ETQ.imp.ecom = descPendiente(cf);
+            $('sub').classList.add('open'); pintarEtiqueta();        // (si venía del formulario, la pantalla se abre recién ahora)
         }
     });
-    if (btn.isConnected) btn.disabled = false;
+    if (btn && btn.isConnected) btn.disabled = false;
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2241,6 +2357,76 @@ $('btnAvisos').onclick = () => { if (!clave()) return pintarClave(); abrirAvisos
 // ══════════════════════════════════════════════════════════════════════════
 //  ARRANQUE
 // ══════════════════════════════════════════════════════════════════════════
+// ══════════════════════════════════════════════════════════════════════════
+//  ⚠️ ERRORES Y AVISOS: lo que no salió (caso, impresión, Ecom) y lo que se está reintentando solo
+// ══════════════════════════════════════════════════════════════════════════
+const AL_LS = 'cambios_alertas_vistas';
+let AL_VISTAS = null;
+function alVistas() { if (!AL_VISTAS) { try { AL_VISTAS = new Set(JSON.parse(localStorage.getItem(AL_LS) || '[]')); } catch (e) { AL_VISTAS = new Set(); } } return AL_VISTAS; }
+const alKey = c => `${c.id}|${(((c.extra || {}).tarea) || {}).id || ''}|${c.estado}|${descPendiente(c) ? 1 : 0}`;
+function problemasDe(c) {
+    const x = c.extra || {}, t = x.tarea, out = [];
+    if (!t || c.estado === 'borrado') return out;
+    const P = t.pasos || {}, NOM = { grande: 'Etiqueta grande', oficina: 'Ticket de la oficina', caso: 'Caso de Flex', ecom: 'Ecom' };
+    if (!t.fin) {
+        const re = Object.keys(P).filter(k => P[k] && (P[k].estado === 'reintentar' || P[k].estado === 'verificar'));
+        if (re.length) out.push({ info: true, txt: '🔄 Se está reintentando solo: ' + re.map(k => NOM[k] || k).join(', ') });
+        return out;
+    }
+    if (P.caso && P.caso.estado === 'error') out.push({ txt: 'No se pudo crear el caso en Flex' + (P.caso.error ? ': ' + P.caso.error : '') + ' (no se imprimió ni se descontó)' });
+    ['grande', 'oficina'].forEach(k => {
+        const st = P[k]; if (!st) return;
+        if (st.estado === 'offline') out.push({ txt: `${NOM[k]}: no se imprimió (la impresora no contestó, se probó ${(st.intentos || 0) + 1} veces)` });
+        else if (st.estado === 'error') out.push({ txt: `${NOM[k]}: no se imprimió (${st.error || 'error'})` });
+        else if (st.estado === 'sinrespuesta') out.push({ txt: `${NOM[k]}: la impresora nunca contestó` });
+    });
+    const e = P.ecom;
+    if (e && ['error', 'parcial', 'clave', 'sinclave', 'revisar'].includes(e.estado)) out.push({ txt: 'Ecom: ' + ({ error: 'no se pudo descontar', parcial: 'se descontó solo una parte',
+        clave: 'la clave del stock no anduvo', sinclave: 'faltó la clave del stock', revisar: 'no se pudo confirmar si se descontó' }[e.estado]) + (e.error ? ` (${e.error})` : '') });
+    else if (c.estado === 'hecho' && descPendiente(c)) out.push({ txt: 'Está en Hechos pero falta descontar de Ecom' });
+    return out;
+}
+function alertaActiva(c) { const p = problemasDe(c); return p.some(x => !x.info) && !alVistas().has(alKey(c)); }
+function listaAlertas() {
+    return [...PEND, ...HECHOS].map(c => ({ c, p: problemasDe(c) }))
+        .filter(a => a.p.length && (a.p.every(x => x.info) || !alVistas().has(alKey(a.c))));
+}
+function pintarAlertas() {
+    const L = listaAlertas(), nErr = L.filter(a => a.p.some(x => !x.info)).length, b = $('btnAlertas');
+    b.hidden = !L.length;
+    b.innerHTML = `${nErr ? '⚠️' : '🔄'}${nErr ? `<i>${nErr}</i>` : ''}`;
+    b.title = nErr ? `${nErr} cambio(s) con algo que no salió` : 'Se está reintentando algo solo';
+    if ($('sub').classList.contains('open') && $('subIn').dataset.panel === 'alertas') abrirAlertas();
+}
+function abrirAlertas() {
+    const L = listaAlertas();
+    $('subIn').dataset.panel = 'alertas';
+    $('subIn').innerHTML = `<div class="sub-hd"><b>⚠️ Errores y avisos</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
+        (L.length ? L.map(({ c, p }) => {
+            const x = c.extra || {}, soloInfo = p.every(i => i.info);
+            return `<div class="al-card${soloInfo ? ' info' : ''}"><div class="al-t">${esc(c.nick || c.comprador || '—')}${x.caso ? ` · ${esc(x.caso.id)}` : ''}` +
+                `<small>${c.estado === 'hecho' ? 'en Hechos' : esc(relDia(c.fecha) || nombreDia(c.fecha))}</small></div>` +
+                `<ul>${p.map(i => `<li>${esc(i.txt)}</li>`).join('')}</ul><div class="al-b">` +
+                (soloInfo ? '' : `<button class="btn2 amarillo" data-al-re="${esc(c.id)}">🔁 Reintentar</button>`) +
+                `<button class="btn2" data-al-ver="${esc(c.id)}">Ver</button>` +
+                (soloInfo ? '' : `<button class="btn2" data-al-ok="${esc(c.id)}">✓ Ya lo revisé</button>`) + `</div></div>`;
+        }).join('') + `<div class="ayuda">Lo que falla se reintenta solo unos minutos (caso, impresora, Ecom). Antes de descontar de Ecom se fija en Movimientos: nunca descuenta dos veces.</div>`
+        : `<div class="vacio"><big>✅</big>No hay errores.</div>`);
+    $('sub').classList.add('open');
+    $('subIn').onclick = e => {
+        const id = (e.target.closest('[data-al-re],[data-al-ver],[data-al-ok]') || {}).dataset; if (!id) return;
+        const c = [...PEND, ...HECHOS].find(x => x.id === (id.alRe || id.alVer || id.alOk)); if (!c) return;
+        if (id.alOk) { alVistas().add(alKey(c)); try { localStorage.setItem(AL_LS, JSON.stringify([...alVistas()].slice(-300))); } catch (er) {} pintar(); return abrirAlertas(); }
+        delete $('subIn').dataset.panel;
+        if (id.alRe) return abrirEtiqueta(c, { soloFallas: true });
+        cerrarSub();
+        cambiarTab(c.estado === 'hecho' ? 'hechos' : 'pend');
+        ABIERTAS.add(c.id); pintar();
+        const el = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+}
+$('btnAlertas').onclick = () => abrirAlertas();
+
 function cambiarTab(t) {
     TAB = t;
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));

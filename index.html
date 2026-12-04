@@ -2453,6 +2453,17 @@ if (PEND.length) pintar();
 refrescar();
 cargarCatalogo().then(() => { if (F) pintarForm(); if (clave()) pintar(); });
 
+// Abierta desde otra app (ej. Mensajes → "🔁 Cambiar") con ?venta=N: cambio nuevo ya buscando
+// esa venta. Se saca el parámetro de la dirección para que recargar no lo repita.
+(() => {
+    const v = (new URLSearchParams(location.search).get('venta') || '').replace(/\D/g, '');
+    if (!v) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    if (!clave()) return pintarClave();
+    abrirForm(null);
+    setTimeout(() => { const i = $('fBusq'); if (i) i.value = v; buscar(v); }, 80);
+})();
+
 if ('serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('./sw.js').then(r => { try { r.update(); } catch (e) {} }).catch(() => {});
 }

@@ -995,8 +995,7 @@ async function cambiarEstado(c, estado, msg, deshacer) {
     try {
         const nuevo = await guardarEnNube({ ...c, estado });
         reemplazar(nuevo);
-        if (estado === 'borrado') notaML(c, true);
-        if (msg) toast(msg, deshacer ? 'Deshacer' : null, async () => { try { reemplazar(await guardarEnNube({ ...antes })); if (estado === 'borrado') notaML(antes); } catch (e) { toast('No se pudo deshacer'); } }, 6000);
+        if (msg) toast(msg, deshacer ? 'Deshacer' : null, async () => { try { reemplazar(await guardarEnNube({ ...antes })); } catch (e) { toast('No se pudo deshacer'); } }, 6000);
     } catch (e) { toast(e.clave ? 'Falta la clave' : 'No se pudo guardar · revisá la conexión'); }
 }
 // Nº de venta: tocar = abrir la venta en Mercado Libre · mantener apretado = copiarlo
@@ -1434,7 +1433,6 @@ $('btnGuardar').onclick = async () => {
     try {
         const c = await guardarEnNube(datos);
         reemplazar(c);
-        notaML(c);                     // 📝 "🔁 CAMBIO · DEJA … · LLEVA …" en la venta de ML
         cerrarForm();
         toast(`✓ Guardado para el ${nombreDia(c.fecha)}`);
         if (TAB !== 'pend') cambiarTab('pend');
@@ -2140,27 +2138,6 @@ async function mandarMensajeML(cuenta, venta, texto, buyerId) {
     let d = null; try { d = await r.json(); } catch (e) {}
     if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || ('respondió ' + r.status));
     return d;
-}
-
-// 📝 Nota en la venta de ML (la ve quien prepara en /ventas): "🔁 CAMBIO · DEJA: … · LLEVA: …"
-// Si ya hay una nota "🔁 CAMBIO" se reemplaza (al editar); al borrar el cambio se saca.
-function textoNotaML(c) {
-    const { lleva, retira } = detalleTexto(c), m = MOTIVOS[c.motivo] || MOTIVOS.otro;
-    const p = ['🔁 CAMBIO'];
-    if (!CON_NUEVO.has(c.motivo)) p.push(m.txt);
-    if (retira.length) p.push('DEJA: ' + retira.join(', '));
-    if (lleva.length) p.push('LLEVA: ' + lleva.join(', '));
-    if (c.nota) p.push(c.nota);
-    return p.join(' · ').slice(0, 300);
-}
-async function notaML(c, borrar) {
-    if (!c || !c.venta || !c.cuenta) return;
-    try {
-        const r = await fetchConClave(`${ECOMM_PROXY}/ml-nota`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ cuenta: String(c.cuenta).toLowerCase(), venta: c.venta, ...(borrar ? { borrar: true } : { texto: textoNotaML(c) }) }) });
-        let d = null; try { d = await r.json(); } catch (e) {}
-        if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || ('respondió ' + r.status));
-    } catch (e) { toast('⚠️ No se pudo ' + (borrar ? 'sacar' : 'poner') + ' la nota en la venta de ML: ' + (e.message || e), null, null, 6000); }
 }
 
 async function mlPost(cta, path, body) {

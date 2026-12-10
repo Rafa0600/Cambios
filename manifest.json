@@ -2,7 +2,7 @@
   "name": "Mikra Cambios",
   "short_name": "Cambios",
   "description": "Cambios para hacer el próximo día hábil - Mikra + Chaya",
-  "id": "./",
+  "id": "/Cambios/?app=cambios",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

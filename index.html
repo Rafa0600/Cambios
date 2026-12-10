@@ -8,6 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cambios">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icon-192.png">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -1720,9 +1721,52 @@ async function datosEtiqueta(c) {
     };
     const g = (c.extra && c.extra.etq) || {};              // lo que se cargó a mano antes
     ETQ_CAMPOS.forEach(k => { if (g[k]) f[k] = g[k]; });
+    // punto GPS del envío (ML: donde se entregó) → mapita + QR "Ver en el mapa" en la etiqueta
+    f.lat = Number(ra.latitude) || 0; f.lng = Number(ra.longitude) || 0;
+    f.mapa = await mapaEtiqueta(f.lat, f.lng);
     return { sid: sh ? String(sh.id) : String(c.envio || ''), tapada: tapada && !g.calle, f };
 }
 const ETQ_CAMPOS = ['nombre', 'zona', 'calle', 'ref', 'cp', 'valor', 'tel'];
+// ── Mapita de la etiqueta: cuadras de OpenStreetMap alrededor del punto, ya en blanco y negro
+//    (la impresora no tiene grises: el agente pasa todo a B/N con umbral) + el punto en el medio.
+const MAPA_W = 400, MAPA_H = 312, MAPA_Z = 16;           // 50 × 39 mm a 203 dpi · zoom 16 = varias cuadras
+const cargarImgCors = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function mapaEtiqueta(lat, lng) {
+    if (!lat || !lng) return '';
+    try {
+        const n = 2 ** MAPA_Z, r = lat * Math.PI / 180;
+        const px = (lng + 180) / 360 * n * 256, py = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n * 256;
+        const x0 = px - MAPA_W / 2, y0 = py - MAPA_H / 2;
+        const cv = document.createElement('canvas'); cv.width = MAPA_W; cv.height = MAPA_H;
+        const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, MAPA_W, MAPA_H);
+        const jobs = [];
+        for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x0 + MAPA_W) / 256); tx++)
+            for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y0 + MAPA_H) / 256); ty++)
+                jobs.push(cargarImgCors(`https://tile.openstreetmap.org/${MAPA_Z}/${tx}/${ty}.png`)
+                    .then(im => g.drawImage(im, Math.round(tx * 256 - x0), Math.round(ty * 256 - y0))));
+        await Promise.race([Promise.all(jobs), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 7000))]);
+        const d = g.getImageData(0, 0, MAPA_W, MAPA_H), a = d.data;
+        for (let i = 0; i < a.length; i += 4) {               // gris < 220 → negro (bordes de cuadras, nombres)
+            const v = (a[i] * 299 + a[i + 1] * 587 + a[i + 2] * 114) / 1000 < 220 ? 0 : 255;
+            a[i] = a[i + 1] = a[i + 2] = v; a[i + 3] = 255;
+        }
+        g.putImageData(d, 0, 0);
+        const cx = MAPA_W / 2, cy = MAPA_H / 2;
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
+        g.strokeStyle = '#000'; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, 22.5, 0, 7); g.stroke();
+        g.fillStyle = '#000'; g.beginPath(); g.arc(cx, cy, 12, 0, 7); g.fill();
+        const url = cv.toDataURL('image/png');
+        return url.length < 55000 ? url : '';                 // la nube acepta hasta 80 KB de etiqueta
+    } catch (e) { return ''; }
+}
+function qrMapaSVG(lat, lng) {
+    if (!lat || !lng || typeof qrcode !== 'function') return '';
+    try {
+        const q = qrcode(0, 'M');
+        q.addData(`https://www.google.com/maps/search/?api=1&query=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`); q.make();
+        return q.createSvgTag({ scalable: true, margin: 0 });
+    } catch (e) { return ''; }
+}
 const numValor = v => Math.round(Number(String(v || '').replace(/\./g, '').split(',')[0].replace(/\D/g, '')) || 0);
 async function abrirEtiqueta(c, op) {
     ETQ = { c };
@@ -1750,6 +1794,11 @@ function etiquetaHTML(f, caso, c) {
     const regionShow = /^(capital federal|caba)$/i.test(region) ? 'CABA' : region.toUpperCase();
     const fl = f.fecha ? fechaLargaIso(f.fecha) : '';
     const fsBarrio = barrio.length > 30 ? 5 : barrio.length > 18 ? 6.5 : 8;
+    // mapita + QR "Ver en el mapa": solo si ML tiene el punto. Con nota/urgente queda más bajo (que entre todo)
+    const qr = qrMapaSVG(f.lat, f.lng);
+    const geoH = (f.nota || f.urgente) ? 30 : 39;
+    const geo = (f.mapa || qr) ? `<div class="geo">${f.mapa ? `<div class="map"><img src="${f.mapa}"></div>` : ''}` +
+        (qr ? `<div class="qr"><div class="qrb">${qr}</div><b>VER EN EL MAPA</b></div>` : '') + '</div>' : '';
     const css = `*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff}
 .e{width:265px;height:504px;overflow:hidden;background:#fff;color:#000;padding:0 ${mm(5)} ${mm(5)};display:flex;flex-direction:column;font-family:"Segoe UI",Roboto,Arial,sans-serif}
 .troq{height:88px;margin:0 -${mm(5)};display:flex;flex-direction:column;align-items:center;justify-content:center;border-bottom:1.5px solid #000}
@@ -1772,7 +1821,13 @@ function etiquetaHTML(f, caso, c) {
 .casoG{margin-top:auto;text-align:center;border:2px solid #000;border-radius:${mm(2)};padding:${mm(1.5)} 0;font-size:${mm(4)};font-weight:700;letter-spacing:.04em}
 .casoG b{display:block;font-family:Consolas,monospace;font-weight:900;font-size:${mm(11)};line-height:1;letter-spacing:.02em}
 .casoG + .foot{margin-top:${mm(2)}}
-.ban + .casoG{margin-top:${mm(2.5)}}`;
+.ban + .casoG{margin-top:${mm(2.5)}}
+.geo{display:flex;gap:${mm(3)};justify-content:center;margin:${mm(1)} 0 ${mm(2)}}
+.geo .map{width:${mm(50)};height:${mm(geoH)};border:1.5px solid #000;border-radius:${mm(1.5)};overflow:hidden}
+.geo .map img{width:100%;height:100%;display:block;object-fit:cover}
+.geo .qr{width:${mm(33)};height:${mm(geoH)};display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #000;border-radius:${mm(1.5)};padding:${mm(1.2)}}
+.geo .qrb{width:${mm(geoH - 13)};height:${mm(geoH - 13)}}.geo .qrb svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.geo .qr b{font-size:${mm(3.1)};font-weight:900;margin-top:${mm(1.3)};letter-spacing:.01em;white-space:nowrap;line-height:1}`;
     const info = [f.ref ? esc(f.ref) : '', f.cp ? `<b>CP:</b> ${esc(f.cp)}` : ''].filter(Boolean).join(' · ') +
         (f.tel ? `<br><b>Tel:</b> ${esc(f.tel)}` : '');
     const body = `<div class="e"><div class="troq"><div class="tipo">↻ CAMBIO ↻</div>${fl ? `<div class="tf">${esc(fl)}</div>` : ''}</div>` +
@@ -1781,7 +1836,7 @@ function etiquetaHTML(f, caso, c) {
         `<div class="reg">${esc(regionShow || '—')}</div>` + (barrio ? `<div class="bar">${esc(barrio)}</div>` : '') +
         `<div class="dir">${esc(f.calle || '—')}</div>` + (info ? `<div class="info">${info}</div>` : '') +
         (f.urgente ? '<div class="urg">!! URGENTE !!</div>' : '') +
-        (f.nota ? `<div class="nota">${esc(f.nota)}</div>` : '') +
+        (f.nota ? `<div class="nota">${esc(f.nota)}</div>` : '') + geo +
         (c.traer ? '<div class="ban"><b>↻ CAMBIO ↻</b><span>RETIRAR PAQUETE ANTERIOR</span></div>' : '') +
         (caso ? `<div class="casoG">CASO<b>${esc(caso)}</b></div>` : '') +
         `<div class="foot"><span>mikra.com.ar</span><span class="ven">Venta #${esc(String(c.venta || '').slice(-8))}</span></div></div>`;

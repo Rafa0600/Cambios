@@ -154,6 +154,55 @@
         .paso-t .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3);
             color: var(--text); font-family: 'Space Mono', monospace; font-size: 12px; }
         .paso.listo .paso-t .n { background: var(--green); color: #000; }
+        /* ── Formulario por pantallas: una sección a la vez, con ← Atrás ── */
+        .wz-prog { display: flex; gap: 4px; margin: 12px 0 0; }
+        .wz-prog button { flex: 1; height: 7px; border-radius: 4px; border: none; background: var(--surface-3); padding: 0; }
+        .wz-prog button.ya { background: rgba(0,230,118,.55); }
+        .wz-prog button.ac { background: var(--yellow); }
+        .wz-prog button:disabled { opacity: .6; }
+        .wz-n { font-size: 11.5px; color: var(--muted-2); margin-top: 8px; text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
+        .wz-tit { font-size: 21px; font-weight: 800; margin: 2px 0 12px; line-height: 1.2; }
+        .wz-ctx { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 0; }
+        .wz-ctx button { font-size: 12.5px; border: 1px solid var(--border-bright); background: var(--surface); color: var(--text);
+            border-radius: 20px; padding: 5px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .wz-ctx button i { font-style: normal; color: var(--muted); margin-left: 5px; font-size: 11px; }
+        .wz-bot { display: flex; gap: 8px; max-width: 680px; margin: 0 auto; }
+        .wz-bot .guardar { flex: 1; width: auto; min-width: 0; margin: 0; }
+        .wz-atras { flex: none; height: 56px; padding: 0 16px; border-radius: 16px; border: 1px solid var(--border-bright);
+            background: var(--surface-2); color: var(--text); font-weight: 700; font-size: 15px; }
+        .wz-atras[hidden] { display: none; }
+        .todos-fila { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; color: var(--muted-2); }
+        .todos-fila span { flex: 1; }
+        .art.tap { cursor: pointer; }
+        .art .marca { width: 26px; height: 26px; flex: none; border-radius: 8px; border: 2px solid var(--border-bright); display: grid;
+            place-items: center; font-weight: 900; color: #000; font-size: 15px; }
+        .art.on .marca { background: var(--green); border-color: var(--green); }
+        .art-fila { display: flex; align-items: center; gap: 8px; }
+        .art-fila > .it { flex: 1; min-width: 0; }
+        .fin-box { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 14px; overflow: hidden; }
+        .fin-fila { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; width: 100%; text-align: left; background: none;
+            border: none; border-bottom: 1px solid var(--border); color: var(--text); }
+        .fin-fila:last-child { border-bottom: none; }
+        .fin-fila .k { width: 24px; flex: none; font-size: 17px; line-height: 1.2; }
+        .fin-fila .v { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+        .fin-fila .v small { display: block; color: var(--muted-2); font-size: 11.5px; text-transform: uppercase; letter-spacing: .4px; font-weight: 700; }
+        .fin-fila .e { color: var(--muted); font-size: 12px; flex: none; padding-top: 2px; }
+        /* ── Avisos al costado (lo que hace la nube: imprimir, Ecom…) ── */
+        .avisos { position: fixed; top: calc(62px + env(safe-area-inset-top)); right: 10px; z-index: 450; width: min(340px, calc(100vw - 20px));
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .av { pointer-events: auto; background: var(--surface-2); border: 1px solid var(--border-bright); border-left: 4px solid var(--blue);
+            border-radius: 12px; padding: 10px 8px 10px 12px; box-shadow: 0 8px 28px rgba(0,0,0,.6); animation: avEntra .25s ease-out;
+            display: flex; gap: 9px; align-items: flex-start; }
+        .av.ok { border-left-color: var(--green); } .av.mal { border-left-color: var(--red); } .av.aviso { border-left-color: var(--orange); }
+        .av .ico { font-size: 18px; line-height: 1.25; }
+        .av .cu { flex: 1; min-width: 0; }
+        .av b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
+        .av small { display: block; font-size: 12px; color: var(--muted-2); margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+        .av .bt { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+        .av .bt button { height: 30px; font-size: 12.5px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-bright);
+            background: var(--surface-3); color: var(--text); font-weight: 700; }
+        .av .x { background: none; border: none; color: var(--muted); font-size: 15px; padding: 0 4px; line-height: 1; }
+        @keyframes avEntra { from { transform: translateX(30px); opacity: 0; } }
         .busq { display: flex; gap: 6px; }
         .busq input { flex: 1; min-width: 0; height: 48px; border-radius: 12px; border: 1px solid var(--border-bright);
             background: var(--surface-2); color: var(--text); padding: 0 13px; font-size: 16px; outline: none; }
@@ -391,10 +440,11 @@
 <div class="hoja" id="hoja">
     <div class="hoja-hd"><button class="hdr-btn" id="hojaCerrar" aria-label="Cerrar">✕</button><b id="hojaTit">Nuevo cambio</b></div>
     <div class="hoja-bd"><div id="form"></div></div>
-    <div class="hoja-ft"><button class="guardar" id="btnGuardar" disabled>Guardar</button></div>
+    <div class="hoja-ft"><div class="wz-bot"><button class="wz-atras" id="btnAtras" hidden>← Atrás</button><button class="guardar" id="btnGuardar" disabled>Guardar</button></div></div>
 </div>
 <!-- Elegir talle/color · con quién se confundió -->
 <div class="sub" id="sub"><div class="sub-in" id="subIn"></div></div>
+<div class="avisos" id="avisos"></div>
 
 <script>
 // ══════════════════════════════════════════════════════════════════════════
@@ -505,7 +555,7 @@ async function api(path, body, hdrs) {
         : { method: 'POST', headers: { 'X-Clave': c, 'Content-Type': 'application/json', ...(hdrs || {}) }, body: JSON.stringify(body) });
     if (r.status === 401) { try { localStorage.removeItem('clave_hist'); } catch (e) {} throw Object.assign(new Error('clave'), { clave: true }); }
     if (r.status === 409) return r.json();
-    if (!r.ok) throw new Error('La nube respondió ' + r.status);
+    if (!r.ok) { let m = ''; try { m = (await r.json()).error || ''; } catch (e) {} throw Object.assign(new Error(m || 'La nube respondió ' + r.status), { status: r.status }); }
     return r.json();
 }
 
@@ -1078,11 +1128,14 @@ let BUSQ = { seq: 0, sug: [], compras: null, comprador: null, estado: '', error:
 function abrirForm(c) {
     F = c ? JSON.parse(JSON.stringify(c)) : { id: uid(), estado: 'pendiente', fecha: proxHabilDefault(), motivo: '', traer: true, items: [], con: null, nota: '' };
     F._nuevo = !c;
+    // por pantallas: el nuevo arranca en "¿de quién?"; el que se edita, en el resumen (y desde ahí se salta a cualquier parte)
+    F._paso = F._inicio = c ? 'fin' : 'quien';
+    F._visto = c ? { quien: 1, que: 1, arts: 1, rec: 1, conq: 1, cuando: 1, fin: 1 } : {};
     BUSQ = { seq: 0, sug: [], compras: null, comprador: null, estado: '', error: '' };
     $('hojaTit').textContent = c ? `Editar cambio · ${c.nick || c.comprador || ''}` : 'Nuevo cambio';
     $('hoja').classList.add('open');
     document.body.style.overflow = 'hidden';
-    try { history.pushState({ hoja: 1 }, ''); } catch (e) {}    // el "atrás" del celu cierra el formulario
+    try { history.pushState({ hoja: 1 }, ''); } catch (e) {}    // el "atrás" del celu vuelve una pantalla (o cierra)
     pintarForm();
     if (!c) setTimeout(() => { const i = $('fBusq'); if (i) i.focus(); }, 50);
 }
@@ -1093,102 +1146,198 @@ function cerrarForm(desdeAtras) {
 }
 const proxHabilDefault = () => proxHabil(hoyAR());       // si cargo hoy, va para el próximo día hábil
 
+// ── Pantallas del formulario: una sección a la vez (sin bajar hasta abajo), con ← Atrás ──
+const PASO_TIT = { quien: '¿De quién es el cambio?', que: '¿Qué pasó?', rec: '¿Qué le llegó por error?', conq: '¿Con quién se cruzó?',
+    cuando: '¿Se retira? ¿Qué día?', fin: 'Revisá y guardá' };
+const ARTS_TIT = { cambio: '¿Qué artículo cambia y por cuál?', articulo: '¿Qué artículo cambia y por cuál otro?',
+    otracosa: '¿Qué hay que mandarle? (lo que compró)', fallado: '¿Qué vino fallado?', confusion: '¿Qué hay que mandarle?',
+    otro: '¿De qué artículo se trata? (opcional)' };
+function pasosForm() {
+    const L = ['quien', 'que', 'arts'];
+    if (F && F.motivo === 'otracosa') L.push('rec');
+    if (F && F.motivo === 'confusion') L.push('conq');
+    return L.concat('cuando', 'fin');
+}
+function pasoOk(p) {                // ¿se puede seguir a la pantalla siguiente?
+    if (p === 'quien') return !!F.venta;
+    if (p === 'que') return !!F.motivo;
+    if (p === 'arts') return pasoArticulosListo();
+    return true;
+}
+function pasoMax() { const L = pasosForm(), i = L.findIndex(p => !pasoOk(p)); return i < 0 ? L.length - 1 : i; }
+function irPaso(p) {
+    if (!F) return;
+    const L = pasosForm();
+    let i = typeof p === 'number' ? p : L.indexOf(p);
+    i = Math.max(0, Math.min(i < 0 ? 0 : i, pasoMax()));
+    F._paso = L[i];
+    pintarForm();
+    $('hoja').querySelector('.hoja-bd').scrollTo({ top: 0 });
+    if (F._paso === 'quien' && !F.venta) setTimeout(() => { const x = $('fBusq'); if (x) x.focus(); }, 50);
+}
+function pasoAtras() {
+    if (!F) return false;
+    const L = pasosForm(), i = L.indexOf(F._paso);
+    if (i <= 0) return false;
+    irPaso(i - 1); return true;
+}
+function siguiente() {
+    if (!F || !pasoOk(F._paso)) return;
+    const L = pasosForm(), nx = L[L.indexOf(F._paso) + 1];
+    if (!nx) return;
+    irPaso(nx);
+    // pum, pum: lo que hay que elegir en esa pantalla se abre solo
+    if (nx === 'conq' && !F.con) abrirConQuien();
+    if (nx === 'rec' && !(F.con && F.con.items && F.con.items.length)) abrirPickerRec();
+}
+// Con un solo artículo (de 1 unidad) no hay nada más que mirar: pasa sola a la siguiente
+function siguienteSiUno() {
+    if (!F || F._paso !== 'arts' || (F.items || []).length !== 1 || !pasoArticulosListo()) return;
+    const it = F.items[0];
+    if (Math.max(+it.qt || 0, +it.q || 1) <= 1) siguiente();
+}
+
 function pintarForm() {
     if (!F) return;
-    const tieneVenta = !!F.venta;
-    let h = '';
-    // 1 · comprador y compra
-    h += `<div class="paso${tieneVenta ? ' listo' : ''}"><div class="paso-t"><span class="n">1</span>¿De quién es el cambio?</div>`;
-    if (tieneVenta) {
-        h += `<div class="sel-resumen">${F.cuenta ? `<span class="cta ${esc(F.cuenta)}">${esc(F.cuenta.toUpperCase())}</span>` : ''}` +
+    const L = pasosForm();
+    if (!L.includes(F._paso)) F._paso = L[Math.min(pasoMax(), L.length - 1)];
+    const p = F._paso, i = L.indexOf(p), max = pasoMax();
+    // arriba: barrita de progreso (tocar una ya hecha = volver ahí) + de quién / qué pasó, a mano
+    F._visto = F._visto || {}; F._visto[p] = 1;
+    const puede = (x, k) => k <= max && (k <= i || F._visto[x]);      // se salta solo a lo ya visto (y nunca más allá de lo que falta)
+    let h = `<div class="wz-prog">` + L.map((x, k) => `<button class="${k === i ? 'ac' : puede(x, k) ? 'ya' : ''}" data-ir="${x}" ${puede(x, k) ? '' : 'disabled'} title="${esc(x === 'arts' ? 'Artículos' : PASO_TIT[x])}"></button>`).join('') + `</div>`;
+    if (p !== 'quien' && p !== 'fin' && F.venta) {
+        const m = MOTIVOS[F.motivo];
+        const art = i > L.indexOf('arts') && pasoArticulosListo() ? resumenCorto(F).txt : '';
+        h += `<div class="wz-ctx"><button data-ir="quien">👤 ${esc(F.nick || F.comprador || '')}<i>✏️</i></button>` +
+            (m && p !== 'que' ? `<button data-ir="que">${m.ico} ${esc(m.txt)}<i>✏️</i></button>` : '') +
+            (art ? `<button data-ir="arts">📦 ${esc(art)}<i>✏️</i></button>` : '') + `</div>`;
+    }
+    h += `<div class="wz-n">Paso ${i + 1} de ${L.length}</div><div class="wz-tit">${esc(p === 'arts' ? (ARTS_TIT[F.motivo] || 'Artículos') : PASO_TIT[p])}</div>`;
+    h += ({ quien: secQuien, que: secQue, arts: secArts, rec: secRec, conq: secConq, cuando: secCuando, fin: secFin }[p])();
+    $('form').innerHTML = h;
+    if (F._nuevo && F.venta && !F._etq) cargarEtqForm();
+    if (p === 'fin' && F._nuevo && F.venta) pintarEtqForm();
+    pintarBotonGuardar();
+}
+// 1 · comprador y compra
+function secQuien() {
+    if (F.venta) {
+        return `<div class="sel-resumen">${F.cuenta ? `<span class="cta ${esc(F.cuenta)}">${esc(F.cuenta.toUpperCase())}</span>` : ''}` +
             `<div><b>${esc(F.nick || F.comprador)}</b><span>${F.comprador && F.nick ? esc(F.comprador) + ' · ' : ''}Venta #${esc(F.venta)}</span></div>` +
             (MSG_N.get(claveMsg(F)) ? `<button class="btn2" id="fMsgs" title="Ver los mensajes de esta venta">💬 ${MSG_N.get(claveMsg(F))}</button>`
                 : MSG_ACT.get(claveMsg(F)) ? `<button class="btn2" id="fMsgs" title="Escribirle al comprador">✍️</button>` : '') +
-            (F._nuevo ? `<button class="link-btn" id="fOtra">Cambiar</button>` : '') + `</div>`;
-    } else {
-        h += `<div class="busq"><input id="fBusq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Usuario, nº de venta o de envío">` +
-            `<button id="fPegar" title="Pegar lo copiado y buscar">📋</button><button class="ir" id="fBuscar">Buscar</button></div>` +
-            `<div class="ayuda" id="fAyuda">Podés escribir solo una parte del usuario y elegirlo de la lista.</div>` +
-            `<div id="fRes">${resultadosHTML()}</div>`;
+            (F._nuevo ? `<button class="link-btn" id="fOtra">Cambiar</button>` : '') + `</div>` +
+            `<div class="art" style="margin-top:10px">${(F.items || []).map(it => itemHTML(it)).join('') || '<div class="ayuda">Sin artículos</div>'}</div>`;
     }
-    h += `</div>`;
-    if (tieneVenta) {
-        // 2 · motivo
-        h += `<div class="paso${F.motivo ? ' listo' : ''}"><div class="paso-t"><span class="n">2</span>¿Qué pasó?</div><div class="opciones">` +
-            Object.entries(MOTIVOS).map(([k, m]) => `<button class="opc${F.motivo === k ? ' on' : ''}" data-motivo="${k}"><big>${m.ico}</big><div><b>${esc(m.txt)}</b><span>${esc(m.sub)}</span></div></button>`).join('') +
-            `</div></div>`;
+    return `<div class="busq"><input id="fBusq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Usuario, nº de venta o de envío" value="${esc((BUSQ.comprador && BUSQ.comprador.nick) || '')}">` +
+        `<button id="fPegar" title="Pegar lo copiado y buscar">📋</button><button class="ir" id="fBuscar">Buscar</button></div>` +
+        `<div class="ayuda" id="fAyuda">Podés escribir solo una parte del usuario y elegirlo de la lista.</div>` +
+        `<div id="fRes">${resultadosHTML()}</div>`;
+}
+// 2 · qué pasó (tocar = pasa sola a la siguiente)
+function secQue() {
+    return `<div class="opciones">` + Object.entries(MOTIVOS).map(([k, m]) =>
+        `<button class="opc${F.motivo === k ? ' on' : ''}" data-motivo="${k}"><big>${m.ico}</big><div><b>${esc(m.txt)}</b><span>${esc(m.sub)}</span></div></button>`).join('') + `</div>`;
+}
+// 3 · artículos. Lo que se manda / vino fallado NO viene marcado: se tocan los que son (o "Todos")
+function secArts() {
+    const its = F.items || [];
+    if (!its.length) return '<div class="ayuda">No pude leer los artículos de esta compra (contalo en la nota).</div>';
+    const conNuevo = CON_NUEVO.has(F.motivo);
+    let h = '';
+    if (!conNuevo && its.length > 1) {
+        const n = its.filter(i => i.sel).length, todos = n === its.length;
+        const que = { fallado: 'los que vinieron fallados', otracosa: 'los que hay que mandarle', confusion: 'los que hay que mandarle', otro: 'los que son' }[F.motivo] || 'los que son';
+        h += `<div class="todos-fila"><span>Compró ${its.length} artículos: tocá ${que}${n ? ` · <b style="color:var(--green)">${n} marcado${n === 1 ? '' : 's'}</b>` : ''}</span>` +
+            `<button class="btn2${todos ? '' : ' amarillo'}" data-todos="${todos ? 0 : 1}">${todos ? 'Ninguno' : '✓ Todos'}</button></div>`;
+    } else if (conNuevo && its.length > 1) {
+        h += `<div class="todos-fila"><span>Compró ${its.length} artículos: elegí el nuevo solo en los que cambia.</span></div>`;
     }
-    if (tieneVenta && F.motivo) {
-        // 3 · artículos
-        const titulos = { cambio: 'Elegí qué artículo cambia y por cuál', articulo: 'Elegí qué artículo cambia y por cuál otro',
-            otracosa: '¿Qué hay que mandarle? (lo que compró)', fallado: '¿Qué vino fallado?', confusion: '¿Qué hay que mandarle?',
-            otro: '¿De qué artículo se trata? (opcional)' };
-        const selTxt = { otracosa: 'Mandarle este', confusion: 'Mandarle este', fallado: 'Vino fallado', otro: 'Es este' };
-        h += `<div class="paso${pasoArticulosListo() ? ' listo' : ''}"><div class="paso-t"><span class="n">3</span>${esc(titulos[F.motivo])}</div>`;
-        h += (F.items || []).map((it, k) => {
-            const on = CON_NUEVO.has(F.motivo) ? !!it.nuevo : !!it.sel;
-            let acc;
-            if (CON_NUEVO.has(F.motivo)) {
-                const nv = it.nuevo, otroArt = nv && nv.n && normNom(nv.n) !== normNom(it.n);
-                acc = nv
-                    ? `<span class="nuevo-tag">→ ${otroArt ? esc(nv.n) + ' · ' : ''}${esc(nv.c || it.c)} · T: ${esc(nv.t || it.t)}</span><button class="btn2 amarillo" data-elegir="${k}">Cambiar</button><button class="btn2" data-quitar="${k}">✕</button>`
-                    : `<button class="btn2 amarillo" data-elegir="${k}">${F.motivo === 'articulo' ? '🔄 Elegir otro artículo' : '🔁 Elegir talle / color nuevo'}</button>`;
-            } else {
-                acc = `<button class="btn2${it.sel ? ' on' : ''}" data-sel="${k}">${it.sel ? '✓ ' : ''}${selTxt[F.motivo] || 'Es este'}</button>`;
-            }
-            const tot = Math.max(+it.qt || 0, +it.q || 1), q = +it.q || 1;
-            const cant = tot > 1 ? `<span class="cant">${CON_NUEVO.has(F.motivo) ? '¿Cuántas cambia?' : '¿Cuántas?'}<button class="btn2" data-qm="${k}" ${q <= 1 ? 'disabled' : ''}>−</button>` +
-                `<span><b>${q}</b> de ${tot}</span><button class="btn2" data-qp="${k}" ${q >= tot ? 'disabled' : ''}>+</button></span>` : '';
+    h += its.map((it, k) => {
+        const on = conNuevo ? !!it.nuevo : !!it.sel;
+        const tot = Math.max(+it.qt || 0, +it.q || 1), q = +it.q || 1;
+        const cant = tot > 1 && (conNuevo || on) ? `<span class="cant">${conNuevo ? '¿Cuántas cambia?' : '¿Cuántas?'}<button class="btn2" data-qm="${k}" ${q <= 1 ? 'disabled' : ''}>−</button>` +
+            `<span><b>${q}</b> de ${tot}</span><button class="btn2" data-qp="${k}" ${q >= tot ? 'disabled' : ''}>+</button></span>` : '';
+        if (conNuevo) {
+            const nv = it.nuevo, otroArt = nv && nv.n && normNom(nv.n) !== normNom(it.n);
+            const acc = nv
+                ? `<span class="nuevo-tag">→ ${otroArt ? esc(nv.n) + ' · ' : ''}${esc(nv.c || it.c)} · T: ${esc(nv.t || it.t)}</span><button class="btn2 amarillo" data-elegir="${k}">Cambiar</button><button class="btn2" data-quitar="${k}">✕</button>`
+                : `<button class="btn2 amarillo" data-elegir="${k}">${F.motivo === 'articulo' ? '🔄 Elegir otro artículo' : '🔁 Elegir talle / color nuevo'}</button>`;
             return `<div class="art${on ? ' on' : ''}">${itemHTML(it)}<div class="art-acc">${cant}${acc}</div></div>`;
-        }).join('') || '<div class="ayuda">No pude leer los artículos de esta compra (contalo en la nota).</div>';
-        if (F.motivo === 'otracosa') {                       // lo que le llegó (nunca lo compró): es lo que se retira
-            const rec = (F.con && F.con.items) || [];
-            h += `<div class="art${rec.length ? ' on' : ''}" style="margin-top:10px"><div class="ayuda" style="margin:0 0 6px">↩ <b style="color:var(--text)">¿Qué le llegó por error?</b> Es lo que se retira (ej: el mismo en otro color).</div>` +
-                rec.map((i, k) => `<div class="rec-fila">${itemHTML(i)}<button class="btn2" data-recq="${k}" title="Sacar">✕</button></div>`).join('') +
-                `<div class="art-acc"><button class="btn2 amarillo" id="fRec">🔎 ${rec.length ? 'Agregar otro' : 'Elegir lo que le llegó'}</button></div></div>`;
         }
-        if (F.motivo === 'confusion') {
-            h += `<div class="art${F.con ? ' on' : ''}" style="margin-top:10px">` +
-                (F.con ? `<div class="ayuda" style="margin:0 0 6px">🔀 Se cruzó con <b style="color:var(--text)">${esc((F.con.numero ? F.con.numero + ' · ' : '') + (F.con.nick || F.con.comprador || ''))}</b> (le llegó lo de ese paquete)</div>` +
-                         (F.con.items || []).map(i => itemHTML(i)).join('')
-                       : `<div class="ayuda" style="margin:0">¿Con qué paquete se cruzó? Miro los que se armaron justo antes y después en su tanda.</div>`) +
-                `<div class="art-acc"><button class="btn2 amarillo" id="fCon">🔎 ${F.con ? 'Cambiar' : 'Ver con quién se cruzó'}</button>${F.con ? '<button class="btn2" id="fConQuitar">✕</button>' : ''}</div></div>`;
-        }
-        h += `</div>`;
-        // 4 · retirar
-        const retTxt = { cambio: 'Retirar el artículo que tiene', articulo: 'Retirar el artículo que tiene', otracosa: 'Retirar lo que le mandamos por error',
-            fallado: 'Retirar el fallado', confusion: 'Retirar lo que le llegó por error', otro: 'Retirar algo' };
-        h += `<div class="paso listo"><div class="paso-t"><span class="n">4</span>${esc(retTxt[F.motivo])}</div>` +
-            `<div class="toggle"><button class="${F.traer ? 'on si' : ''}" data-traer="1">↩ Sí, retirar</button><button class="${!F.traer ? 'on' : ''}" data-traer="0">No retirar</button></div></div>`;
-        // 5 · día
-        const dias = habiles(8);
-        const otroDia = !dias.includes(F.fecha);
-        h += `<div class="paso listo"><div class="paso-t"><span class="n">5</span>¿Qué día se hace?</div><div class="dias">` +
-            dias.map(d => `<button class="dia${d === F.fecha ? ' on' : ''}" data-fecha="${d}"><small>${esc(relDia(d) || DIAS[diaSem(d)].slice(0, 3))}</small><b>${esc(ddmm(d))}</b></button>`).join('') +
-            `<label class="dia${otroDia ? ' on' : ''}" style="position:relative"><small>${otroDia ? esc(DIAS[diaSem(F.fecha)].slice(0, 3)) : 'otro'}</small><b>${otroDia ? esc(ddmm(F.fecha)) : '📅'}</b><input type="date" id="fFechaOtra" value="${esc(F.fecha)}"></label>` +
-            `</div></div>`;
-        // 6 · nota
-        h += `<div class="paso"><div class="paso-t"><span class="n">6</span>Nota (opcional)</div>` +
-            `<textarea class="nota" id="fNota" placeholder="Ej: le escribí por mensaje · pasar después de las 14 · el otro paquete es el #12">${esc(F.nota || '')}</textarea></div>`;
-        // 7 · etiqueta y caso: al guardar se hace todo de una (se puede destildar)
-        if (F._nuevo) h += `<div class="paso listo" id="fEtq"></div>`;
-    }
-    $('form').innerHTML = h;
-    if (F._nuevo && tieneVenta && !F._etq) cargarEtqForm();
-    if (F._nuevo && tieneVenta && F.motivo) pintarEtqForm();
-    pintarBotonGuardar();
+        // tocar la tarjeta entera marca / desmarca
+        return `<div class="art tap${on ? ' on' : ''}" data-sel="${k}"><div class="art-fila">${itemHTML(it)}<span class="marca">${on ? '✓' : ''}</span></div>` +
+            (cant ? `<div class="art-acc">${cant}</div>` : '') + `</div>`;
+    }).join('');
+    return h;
+}
+// 3b · le mandamos otra cosa: qué le llegó (es lo que se retira)
+function secRec() {
+    const rec = (F.con && F.con.items) || [];
+    return `<div class="ayuda" style="margin:0 0 10px">Es lo que se retira (ej: el mismo en otro color). Si no lo sabés, seguí: se anota "lo que le mandamos por error".</div>` +
+        rec.map((i, k) => `<div class="art on"><div class="rec-fila">${itemHTML(i)}<button class="btn2" data-recq="${k}" title="Sacar">✕</button></div></div>`).join('') +
+        `<div class="art-acc"><button class="btn2 amarillo" id="fRec">🔎 ${rec.length ? 'Agregar otro' : 'Elegir lo que le llegó'}</button></div>`;
+}
+// 3b · se confundió: con quién se cruzó
+function secConq() {
+    return (F.con ? `<div class="art on"><div class="ayuda" style="margin:0 0 6px">🔀 Se cruzó con <b style="color:var(--text)">${esc((F.con.numero ? F.con.numero + ' · ' : '') + (F.con.nick || F.con.comprador || ''))}</b> (le llegó lo de ese paquete)</div>` +
+            (F.con.items || []).map(i => itemHTML(i)).join('') + `</div>`
+        : `<div class="ayuda" style="margin:0 0 10px">Miro los paquetes que se armaron justo antes y después en su tanda. Si no sabés, seguí.</div>`) +
+        `<div class="art-acc"><button class="btn2 amarillo" id="fCon">🔎 ${F.con ? 'Cambiar' : 'Ver con quién se cruzó'}</button>${F.con ? '<button class="btn2" id="fConQuitar">✕</button>' : ''}</div>`;
+}
+// 4 · retirar + día + nota
+function secCuando() {
+    const retTxt = { cambio: 'Retirar el artículo que tiene', articulo: 'Retirar el artículo que tiene', otracosa: 'Retirar lo que le mandamos por error',
+        fallado: 'Retirar el fallado', confusion: 'Retirar lo que le llegó por error', otro: 'Retirar algo' };
+    const dias = habiles(8), otroDia = !dias.includes(F.fecha);
+    return `<div class="paso" style="margin-top:4px"><div class="paso-t">↩ ${esc(retTxt[F.motivo] || 'Retirar')}</div>` +
+        `<div class="toggle"><button class="${F.traer ? 'on si' : ''}" data-traer="1">↩ Sí, retirar</button><button class="${!F.traer ? 'on' : ''}" data-traer="0">No retirar</button></div></div>` +
+        `<div class="paso"><div class="paso-t">📅 ¿Qué día se hace?</div><div class="dias">` +
+        dias.map(d => `<button class="dia${d === F.fecha ? ' on' : ''}" data-fecha="${d}"><small>${esc(relDia(d) || DIAS[diaSem(d)].slice(0, 3))}</small><b>${esc(ddmm(d))}</b></button>`).join('') +
+        `<label class="dia${otroDia ? ' on' : ''}" style="position:relative"><small>${otroDia ? esc(DIAS[diaSem(F.fecha)].slice(0, 3)) : 'otro'}</small><b>${otroDia ? esc(ddmm(F.fecha)) : '📅'}</b><input type="date" id="fFechaOtra" value="${esc(F.fecha)}"></label>` +
+        `</div></div>` +
+        `<div class="paso"><div class="paso-t">📝 Nota (opcional)</div>` +
+        `<textarea class="nota" id="fNota" placeholder="Ej: le escribí por mensaje · pasar después de las 14 · el otro paquete es el #12">${esc(F.nota || '')}</textarea></div>`;
+}
+// 5 · resumen (tocar un renglón = ir a cambiarlo) + etiqueta y caso
+function secFin() {
+    const m = MOTIVOS[F.motivo] || MOTIVOS.otro, { lleva, retira } = detalleTexto(F);
+    const fila = (ir, k, tit, v) => `<button class="fin-fila" data-ir="${ir}"><span class="k">${k}</span><span class="v"><small>${esc(tit)}</small>${v}</span><span class="e">✏️</span></button>`;
+    const lst = a => a.map(esc).join('<br>');
+    const irRet = F.motivo === 'otracosa' ? 'rec' : F.motivo === 'confusion' ? 'conq' : 'cuando';
+    let h = `<div class="fin-box">` +
+        fila('quien', '👤', 'Comprador', `<b>${esc(F.nick || F.comprador || '')}</b>${F.venta ? ` · #${esc(F.venta)}` : ''}`) +
+        fila('que', m.ico, 'Qué pasó', esc(m.txt)) +
+        fila('arts', '📦', 'Llevarle', lleva.length ? lst(lleva) : '<span style="color:var(--muted)">nada</span>') +
+        fila(F.traer ? irRet : 'cuando', '↩', 'Retirar', F.traer ? (retira.length ? lst(retira) : 'sí') : '<span style="color:var(--muted)">No se retira</span>') +
+        fila('cuando', '📅', 'Día', `<b>${esc(relDia(F.fecha) ? relDia(F.fecha) + ' · ' : '')}${esc(nombreDia(F.fecha))}</b>`) +
+        (F.nota ? fila('cuando', '📝', 'Nota', esc(F.nota)) : '') + `</div>`;
+    if (F._nuevo) h += `<div class="paso listo" id="fEtq"></div>`;
+    return h;
 }
 function pintarBotonGuardar() {
     if (!F) return;
-    const tieneVenta = !!F.venta;
-    const btn = $('btnGuardar'), listo = tieneVenta && F.motivo && pasoArticulosListo();
+    const btn = $('btnGuardar'), L = pasosForm(), p = F._paso, i = L.indexOf(p);
+    const atr = $('btnAtras'); atr.hidden = i <= 0;
+    if (p !== 'fin') {
+        const ok = pasoOk(p);
+        btn.disabled = !ok;
+        btn.textContent = ok ? 'Siguiente →'
+            : p === 'quien' ? (BUSQ.compras ? 'Tocá la compra del cambio' : BUSQ.sug.length ? 'Elegí el comprador' : 'Buscá el comprador')
+            : p === 'que' ? 'Elegí qué pasó'
+            : F.motivo === 'cambio' ? 'Elegí el talle/color nuevo' : F.motivo === 'articulo' ? 'Elegí el artículo nuevo'
+            : F.motivo === 'fallado' ? 'Marcá cuál vino fallado' : 'Marcá qué mandarle';
+        return;
+    }
+    const listo = F.venta && F.motivo && pasoArticulosListo();
     const E = F._nuevo && F._etq, im = E && E.imp;
     const que = !im || !im.auto ? 'Guardar' : (im.grande || im.oficina) ? '🖨️ Guardar e imprimir' : 'Guardar y crear caso';
-    btn.disabled = !listo;
-    btn.textContent = !tieneVenta ? 'Buscá el comprador' : !F.motivo ? 'Elegí qué pasó'
-        : !pasoArticulosListo() ? (F.motivo === 'cambio' ? 'Elegí el talle/color nuevo' : F.motivo === 'articulo' ? 'Elegí el artículo nuevo'
-            : F.motivo === 'fallado' ? 'Marcá cuál vino fallado' : 'Elegí qué mandarle')
-        : `${F._nuevo ? que : 'Guardar cambios'} · ${relDia(F.fecha) ? relDia(F.fecha) + ' ' : ''}${nombreDia(F.fecha)}`;
+    // para el caso de Flex hacen falta la zona y el valor (si ya terminó de buscarlos en ML)
+    const falta = im && im.auto && !E.cargando ? (!numValor(E.f.valor) ? '💵 Falta el valor' : !String(E.f.zona || '').trim() ? '📍 Falta la zona' : '') : '';
+    btn.disabled = !listo || !!falta;
+    btn.textContent = !listo ? 'Falta completar un paso' : falta ? falta      // corto: que entre en un renglón
+        : `${F._nuevo ? que : 'Guardar cambios'} · ${relDia(F.fecha) || DIAS[diaSem(F.fecha)].slice(0, 3) + ' ' + ddmm(F.fecha)}`;
 }
 // Paso 7 del formulario: busca la dirección y el valor en ML apenas se elige la compra
 function cargarEtqForm() {
@@ -1206,7 +1355,7 @@ function cargarEtqForm() {
 function pintarEtqForm() {
     const box = $('fEtq'); if (!box || !F || !F._etq) return;
     const E = F._etq, f = E.f, im = E.imp;
-    let h = `<div class="paso-t"><span class="n">7</span>Etiqueta y caso de Flex</div>` +
+    let h = `<div class="paso-t">🏷️ Etiqueta y caso de Flex</div>` +
         `<button class="btn2 fe-auto${im.auto ? ' on' : ''}" data-fauto="1">${im.auto ? '☑' : '☐'} Al guardar: crear el caso e imprimir</button>`;
     if (im.auto) {
         const inp = (k, lbl, extra) => `<label>${lbl}</label><input data-fe="${k}" value="${esc(f[k] || '')}" ${extra || ''}>`;
@@ -1222,17 +1371,18 @@ function pintarEtqForm() {
     } else h += `<div class="ayuda">Queda guardado; la etiqueta y el caso los hacés después desde la tarjeta (🏷️).</div>`;
     box.innerHTML = h;
 }
-// Recién guardado: crear caso + imprimir + descontar + hecho (lo hace la nube)
+// Recién guardado: crear caso + imprimir + descontar + hecho (lo hace la nube, sin cartel)
 async function procesarNuevo(c, E) {
     const { lleva, retira } = detalleTexto(c);
-    ETQ = { c, sid: E.sid, tapada: E.tapada, llevaAuto: lleva.join('\n'),
-        imp: { grande: E.imp.grande, oficina: E.imp.oficina, ecom: E.imp.ecom && descPendiente(c), hecho: E.imp.hecho },
-        f: { ...E.f, fecha: c.fecha, lleva: lleva.join('\n'), retira: retira.join('\n'), nota: '', urgente: false } };
-    if (!String(ETQ.f.zona || '').trim() || !numValor(ETQ.f.valor)) {     // falta algo para el caso: se completa en la pantalla de la etiqueta
+    const f = { ...E.f, fecha: c.fecha, lleva: lleva.join('\n'), retira: retira.join('\n'), nota: '', urgente: false };
+    const imp = { grande: E.imp.grande, oficina: E.imp.oficina, ecom: E.imp.ecom && descPendiente(c), hecho: E.imp.hecho };
+    if (!String(f.zona || '').trim() || !numValor(f.valor)) {     // falta algo para el caso: se completa en la pantalla de la etiqueta
+        ETQ = { c, sid: E.sid, tapada: E.tapada, llevaAuto: f.lleva, imp, f };
         $('sub').classList.add('open'); pintarEtiqueta();
-        return toast(!numValor(ETQ.f.valor) ? '💵 Falta el valor para el caso' : '📍 Falta la zona: completala y tocá el botón');
+        return toast(!numValor(f.valor) ? '💵 Falta el valor para el caso' : '📍 Falta la zona: completala y tocá el botón');
     }
-    await etqAccion(true, null);
+    const pasos = armarPasos(c, f, imp, E.sid, true);
+    if (Object.keys(pasos).length) mandarANube(c, pasos);
 }
 function pasoArticulosListo() {
     if (!F || !F.motivo) return false;
@@ -1266,7 +1416,7 @@ function resultadosHTML() {
 }
 function pintarRes() {
     const r = $('fRes'); if (r) r.innerHTML = resultadosHTML();
-    if (F && !F.venta) $('btnGuardar').textContent = BUSQ.compras ? 'Tocá la compra del cambio' : BUSQ.sug.length ? 'Elegí el comprador' : 'Buscá el comprador';
+    if (F && !F.venta) pintarBotonGuardar();
 }
 function limpiarPegado(t) {
     t = String(t || '').trim();
@@ -1330,11 +1480,12 @@ function elegirCompra(k) {
     F.envio = v.ship ? String(v.ship.id) : '';
     F.items = articulosDe(v.orders).map(i => ({ ...i, qt: i.q, ...(i.qv ? { qvt: i.qv } : {}), sel: false, nuevo: null }));
     F.con = null;
-    if (F.items.length === 1) F.items[0].sel = true;
-    pintarForm();
+    if (F.items.length === 1) F.items[0].sel = true;          // uno solo: es ese (con varios se marcan a mano)
+    F._etq = null;                                             // la dirección se busca de nuevo para esta compra
+    F._visto = { quien: 1 };
+    irPaso('que');                                             // elegida la compra → "¿Qué pasó?"
     const kMsg = claveMsg(F);
-    contarMensajes(F.cuenta, F.venta).then(n => { MSG_N.set(kMsg, n); if (F && claveMsg(F) === kMsg && (n || MSG_ACT.get(kMsg))) pintarForm(); }).catch(() => {});
-    $('hoja').querySelector('.hoja-bd').scrollTo({ top: 0, behavior: 'smooth' });
+    contarMensajes(F.cuenta, F.venta).then(n => { MSG_N.set(kMsg, n); if (F && claveMsg(F) === kMsg && (n || MSG_ACT.get(kMsg)) && F._paso === 'quien') pintarForm(); }).catch(() => {});
 }
 
 let _sugT = null;
@@ -1348,20 +1499,25 @@ $('form').addEventListener('input', e => {
     }
     if (e.target.id === 'fNota' && F) F.nota = e.target.value;
     const fe = e.target.dataset && e.target.dataset.fe;
-    if (fe && F && F._etq) { F._etq.f[fe] = e.target.value; F._etq.tocado[fe] = true; }
+    if (fe && F && F._etq) { F._etq.f[fe] = e.target.value; F._etq.tocado[fe] = true; if (fe === 'valor' || fe === 'zona') pintarBotonGuardar(); }
 });
 $('form').addEventListener('keydown', e => { if (e.target.id === 'fBusq' && e.key === 'Enter') { clearTimeout(_sugT); buscar(e.target.value); } });
 $('form').addEventListener('change', e => {
     if (e.target.id === 'fFechaOtra' && F && /^\d{4}-\d\d-\d\d$/.test(e.target.value)) {
         F.fecha = e.target.value;
         if (!esHabil(F.fecha)) toast(`Ojo: el ${nombreDia(F.fecha)} no es día hábil`);
+        const n = $('fNota'); if (n) F.nota = n.value;
         pintarForm();
     }
 });
 $('form').addEventListener('click', async e => {
     const t = e.target;
-    // paso 7 (etiqueta y caso)
-    if (F && F._etq) {
+    if (!F) return;
+    const n0 = $('fNota'); if (n0) F.nota = n0.value;          // (al repintar no se pierde lo escrito)
+    // barrita de progreso / chips de arriba / renglones del resumen: ir a esa pantalla
+    const ir = t.closest('[data-ir]'); if (ir) { if (!ir.disabled) irPaso(ir.dataset.ir); return; }
+    // etiqueta y caso (última pantalla)
+    if (F._etq) {
         if (t.closest('[data-fauto]')) { F._etq.imp.auto = !F._etq.imp.auto; pintarEtqForm(); return pintarBotonGuardar(); }
         if (t.closest('[data-fedir]')) { F._etq.abierto = true; return pintarEtqForm(); }
         const fi = t.closest('#fEtq [data-imp]');
@@ -1378,20 +1534,24 @@ $('form').addEventListener('click', async e => {
         if (!v) return toast('No hay nada copiado');
         $('fBusq').value = v; clearTimeout(_sugT); return buscar(v);
     }
-    if (t.closest('#fOtra')) { F._etq = null; F.venta = ''; F.items = []; F.motivo = ''; F.con = null; BUSQ = { seq: BUSQ.seq + 1, sug: [], compras: null, comprador: null, estado: '', error: '' }; pintarForm(); return; }
+    // "Cambiar" la compra: vuelve a la lista de compras de ese comprador (o a buscar)
+    if (t.closest('#fOtra')) { F._etq = null; F.venta = ''; F.items = []; F.motivo = ''; F.con = null; BUSQ.seq++; BUSQ.estado = ''; F._visto = {}; irPaso('quien'); return; }
     const sg = t.closest('[data-sug]'); if (sg) return elegirComprador(BUSQ.sug[+sg.dataset.sug]);
     const cp = t.closest('[data-compra]'); if (cp) return elegirCompra(+cp.dataset.compra);
     const mo = t.closest('[data-motivo]');
     if (mo) {
         if (F.motivo !== mo.dataset.motivo) F.con = null;     // "con" es de confusión (con quién) u otra cosa (qué le llegó)
         F.motivo = mo.dataset.motivo;
-        // por defecto: mandarle todo lo suyo (si se confundió o le mandamos otra cosa)
-        if ((F.motivo === 'confusion' || F.motivo === 'otracosa') && !(F.items || []).some(i => i.sel)) (F.items || []).forEach(i => i.sel = true);
-        return pintarForm();
+        // NO se marca nada solo: con varios artículos se tocan los que son (o "Todos"). Uno solo ya viene marcado.
+        irPaso('arts');
+        // un solo artículo a cambiar: la grilla de talles/colores se abre sola
+        if (CON_NUEVO.has(F.motivo) && (F.items || []).length === 1 && !F.items[0].nuevo) abrirPicker(0);
+        return;
     }
-    const sl = t.closest('[data-sel]'); if (sl) { const it = F.items[+sl.dataset.sel]; it.sel = !it.sel; return pintarForm(); }
+    const td = t.closest('[data-todos]'); if (td) { (F.items || []).forEach(i => i.sel = td.dataset.todos === '1'); return pintarForm(); }
     const qb = t.closest('[data-qm], [data-qp]');           // cuántas cambia (de las que compró)
-    if (qb && !qb.disabled) {
+    if (qb) {
+        if (qb.disabled) return;
         const menos = qb.dataset.qm != null, it = F.items[+(menos ? qb.dataset.qm : qb.dataset.qp)];
         const tot = Math.max(+it.qt || 0, +it.q || 1);
         if (!it.qt) it.qt = tot;
@@ -1399,6 +1559,7 @@ $('form').addEventListener('click', async e => {
         if (it.qvt) it.qv = Math.max(1, Math.round(it.qvt * it.q / tot));   // "Pack X2" fuera de la tabla: unidades vendidas
         return pintarForm();
     }
+    const sl = t.closest('[data-sel]'); if (sl) { const it = F.items[+sl.dataset.sel]; it.sel = !it.sel; return pintarForm(); }
     const el = t.closest('[data-elegir]'); if (el) return abrirPicker(+el.dataset.elegir);
     const qu = t.closest('[data-quitar]'); if (qu) { F.items[+qu.dataset.quitar].nuevo = null; return pintarForm(); }
     const tr = t.closest('[data-traer]'); if (tr) { F.traer = tr.dataset.traer === '1'; return pintarForm(); }
@@ -1410,12 +1571,15 @@ $('form').addEventListener('click', async e => {
     if (t.closest('#fConQuitar')) { F.con = null; return pintarForm(); }
 });
 
+$('btnAtras').onclick = () => { const n = $('fNota'); if (F && n) F.nota = n.value; pasoAtras(); };
 $('btnGuardar').onclick = async () => {
     if (!F || $('btnGuardar').disabled) return;
-    const n = $('fNota'); if (n) F.nota = n.value.trim();
+    const n = $('fNota'); if (n) F.nota = n.value;
+    if (F._paso !== 'fin') return siguiente();           // pantallas: "Siguiente →"
+    F.nota = String(F.nota || '').trim();
     const E = F._nuevo && F._etq ? F._etq : null;
     if (E && E.imp.auto && E.cargando) { $('btnGuardar').textContent = 'Buscando la dirección…'; await E.promesa; }
-    const { _nuevo, _etq, ...datos } = F;
+    const datos = Object.fromEntries(Object.entries(F).filter(([k]) => !k.startsWith('_')));   // _nuevo, _etq, _paso… no van a la nube
     datos.items = (datos.items || []).map(i => {
         const o = { sku: i.sku || '', n: i.n, c: i.c || '', t: i.t || '', img: i.img || '', q: +i.q || 1 };
         if (i.qv) o.qv = +i.qv;
@@ -1556,22 +1720,22 @@ $('subIn').addEventListener('click', e => {
         if (PICK.rec) {                                      // lo que le llegó por error → se retira
             if (v.dataset.var === it.sku) return toast('Ese es el que compró: tocá el que le llegó');
             F.con = { recibio: true, items: [...((F.con && F.con.items) || []), { sku: e2.sku, n: e2.titulo, c: e2.color, t: e2.talle, img: fotoSku(e2.sku), q: 1 }] };
-            cerrarSub(); pintarForm(); return;
+            cerrarSub(); pintarForm(); recListo(); return;
         }
         if (v.dataset.var === it.sku) return toast('Ese es el que ya tiene');
         it.nuevo = { sku: e2.sku, n: e2.titulo, c: e2.color, t: e2.talle, img: fotoSku(e2.sku) };
         if (!(Number(e2.stock) > 0)) toast('Ojo: en la nube figura sin stock');
-        cerrarSub(); pintarForm(); return;
+        cerrarSub(); pintarForm(); siguienteSiUno(); return;
     }
     if (e.target.closest('#pManual')) {
         const c = $('pColor').value.trim(), t = $('pTalle').value.trim(), it = F.items[PICK.k] || {};
         if (!c && !t) return toast('Escribí el color o el talle nuevo');
         if (PICK.rec) {
             F.con = { recibio: true, items: [...((F.con && F.con.items) || []), { sku: '', n: PICK.titulo || it.n || '', c, t: t || (PICK.titulo && PICK.titulo !== (CAT && it.sku && CAT.bySku[it.sku] || {}).titulo ? '' : it.t || ''), img: '', q: 1 }] };
-            cerrarSub(); pintarForm(); return;
+            cerrarSub(); pintarForm(); recListo(); return;
         }
         it.nuevo = { sku: '', n: it.n, c: c || it.c, t: t || it.t, img: it.img };
-        cerrarSub(); pintarForm();
+        cerrarSub(); pintarForm(); siguienteSiUno();
     }
 });
 // ── ¿Con quién se cruzó? (paquetes armados antes y después en su tanda) ──
@@ -1608,7 +1772,14 @@ async function abrirConQuien() {
                   items: itemsHistorial(f.items).map(i => ({ sku: i.sku || '', n: i.n, c: i.c, t: i.t, img: i.img, q: i.q })) };
         $('subIn').onclick = null;
         cerrarSub(); pintarForm();
+        if (F._paso === 'conq') siguiente();                 // elegido con quién → sigue sola
     };
+}
+// "¿Qué le llegó?": cuando ya hay uno por cada artículo que se le manda, sigue sola
+function recListo() {
+    if (!F || F._paso !== 'rec') return;
+    const n = (F.con && F.con.items || []).length, sel = (F.items || []).filter(i => i.sel).length || 1;
+    if (n >= sel) siguiente();
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -1631,8 +1802,8 @@ async function descontarEcom(c, btn) {
         (sinSku.length ? `\n\n(sin SKU, no se descuenta: ${sinSku.map(i => i.n).join(', ')})` : '') +
         `\n\nQueda como "Ajuste manual" (sale en Movimientos para el Excel). Lo que retira NO se suma: entra cuando llegue.`)) return;
     if (btn) btn.disabled = true;
-    await pedirProceso(c, { ecom: aDesc.map(i => ({ sku: i.sku, q: i.q })), motivo: motivoEcom(c) }, `➖ Ecom · ${c.nick || c.comprador || ''}`, {});
-    if (btn) btn.disabled = false;
+    await mandarANube(c, { ecom: aDesc.map(i => ({ sku: i.sku, q: i.q })), motivo: motivoEcom(c) });
+    if (btn && btn.isConnected) btn.disabled = false;
 }
 // Ya lo descontó a mano, o no hace falta (se canceló…): queda con su ✓ sin tocar Ecom
 async function marcarDescontado(c) {
@@ -1854,7 +2025,7 @@ function limpiarRef(t) {
 }
 // Ticket de la oficina: el nº de caso y QUÉ HAY QUE PREPARAR (72 mm = 265 px, como Imprimir)
 function ticketHTML(f, caso, c) {
-    const auto = ETQ && f.lleva === ETQ.llevaAuto;           // sin editar → con SKU y talle bien separados
+    const auto = f.lleva === detalleTexto(c).lleva.join('\n');     // sin editar → con SKU y talle bien separados
     const its = auto ? loQueSale(c).map(i => `<div class="it">☐ ${i.q > 1 ? `<b>${i.q} ×</b> ` : ''}${esc(i.n)}<small>${esc([i.c, i.t ? 'T: ' + i.t : ''].filter(Boolean).join(' · '))}${i.sku ? ` · SKU ${esc(i.sku)}` : ''}</small></div>`)
         : String(f.lleva || '').split('\n').filter(x => x.trim()).map(x => `<div class="it">☐ ${esc(x)}</div>`);
     const css = `*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff}
@@ -2041,25 +2212,163 @@ function pintarTarea(R, c, info) {
         P.hecho.estado === 'ok' ? '' : 'Algo no salió: cuando esté resuelto tocá ✅ Hecho en la tarjeta.');
 }
 function tareaAbierta(c) { const t = (c.extra || {}).tarea; return !!(t && !t.fin); }
-// Le pide a la NUBE que haga los pasos (caso, imprimir, Ecom, hecho): sigue aunque se cierre la app
-async function pedirProceso(c, pasos, titulo, info) {
+// ══════════════════════════════════════════════════════════════════════════
+//  LO HACE LA NUBE, SIN ESPERAR: se manda y listo. El avance va en un aviso al costado
+//  (⏳ → ✅ o ⚠️); si no hay conexión queda en cola en el celu y se manda solo al volver.
+//  Lo que falle se reintenta solo en la nube; lo que no salió queda en ⚠️ (y llega un aviso al celu).
+// ══════════════════════════════════════════════════════════════════════════
+const AV_T = new Map();
+function avisoLat(key, o) {
+    const box = $('avisos');
+    let el = [...box.children].find(x => x.dataset.k === key);
+    if (!el) { el = document.createElement('div'); el.dataset.k = key; box.prepend(el); }
+    el.className = 'av ' + (o.tipo || 'esp');
+    const bot = o.botones || [];
+    el.innerHTML = `<span class="ico">${o.ico || ''}</span><div class="cu"><b>${esc(o.tit || '')}</b>${o.txt ? `<small>${esc(o.txt)}</small>` : ''}` +
+        (bot.length ? `<div class="bt">${bot.map((b, i) => `<button data-b="${i}">${esc(b.t)}</button>`).join('')}</div>` : '') +
+        `</div><button class="x" aria-label="Cerrar">✕</button>`;
+    el.onclick = e => {
+        if (e.target.closest('.x')) { quitarAviso(key); return o.onX && o.onX(); }
+        const b = e.target.closest('[data-b]'); if (b) { quitarAviso(key); bot[+b.dataset.b].fn(); }
+    };
+    clearTimeout(AV_T.get(key));
+    if (o.ms) AV_T.set(key, setTimeout(() => quitarAviso(key), o.ms));
+}
+function quitarAviso(key) {
+    clearTimeout(AV_T.get(key)); AV_T.delete(key);
+    const el = [...$('avisos').children].find(x => x.dataset.k === key); if (el) el.remove();
+}
+const buscarC = id => [...PEND, ...HECHOS].find(x => x.id === id);
+
+// El avance de la tarea en una línea: "✓ Caso #253 · ✓ etiqueta impresa · 🔄 Ecom no respondió (reintenta 10:42)"
+function partesTarea(c) {
+    const x = c.extra || {}, t = x.tarea; if (!t) return null;
+    const P = t.pasos || {}, ps = [];
+    const hms = ms => ms ? new Date(ms).toLocaleTimeString('es-AR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }) : '';
+    if (P.caso) ps.push({ ok: `✓ Caso ${P.caso.id || ''}`, pendiente: '… creando el caso', reintentar: `🔄 Flex no respondió (reintenta ${hms(P.caso.prox)})`,
+        error: '✗ no se creó el caso' }[P.caso.estado] || '');
+    else if (x.caso) ps.push('Caso ' + x.caso.id);
+    ['grande', 'oficina'].forEach(k => {
+        const st = P[k]; if (!st) return;
+        const n = k === 'grande' ? 'etiqueta' : 'ticket', a = k === 'grande' ? 'a' : 'o';
+        ps.push({ pendiente: `… ${n}`, enviada: `🖨️ ${n} imprimiendo`, pc: `🖥️ ${n} en cola (PC apagada)`, impresa: `✓ ${n} impres${a}`,
+            reintentar: `🔄 ${n} (reintenta ${hms(st.prox)})`, offline: `✗ ${n}: la impresora no contesta`, error: `✗ ${n}: error`,
+            sinrespuesta: `✗ ${n}: sin respuesta`, nohecho: `– ${n} no` }[st.estado] || n);
+    });
+    if (P.ecom) {
+        const st = P.ecom, q = ((st.res && st.res.okN) || []).reduce((a, i) => a + (+i.q || 1), 0);
+        ps.push({ pendiente: '… Ecom', enviando: '… descontando de Ecom', verificar: `🔄 Ecom no respondió (reintenta ${hms(st.prox)})`,
+            ok: st.res && st.res.nada ? '✓ Ecom ya estaba' : `✓ Ecom −${q}`, parcial: `⚠ Ecom: solo −${q}`, error: '✗ Ecom no descontó',
+            clave: '✗ Ecom: clave', sinclave: '✗ Ecom: falta la clave', revisar: '✗ Ecom: no se pudo confirmar', nohecho: '– Ecom no' }[st.estado] || 'Ecom');
+    }
+    if (t.fin && P.hecho && P.hecho.estado === 'ok') ps.push('✓ pasó a Hechos');
+    return { fin: !!t.fin, txt: ps.filter(Boolean).join(' · ') };
+}
+const VIG = new Map();         // id → { hasta, firma, callado } · los que se están siguiendo desde este celu
+let _vigOn = false;
+const firmaTarea = c => JSON.stringify([c.estado, ((c.extra || {}).tarea || {}).pasos, ((c.extra || {}).tarea || {}).fin]);
+function avisoTarea(c) {
+    const pt = partesTarea(c); if (!pt) return;
+    const w = VIG.get(c.id) || {}, nick = c.nick || c.comprador || '';
+    const ver = { t: 'Ver', fn: () => verTarea(c.id) };
+    if (!pt.fin) {
+        if (w.callado) return;                               // lo cerró: no molesta más hasta el final
+        const re = /🔄/.test(pt.txt);
+        return avisoLat(c.id, { tipo: re ? 'aviso' : 'esp', ico: re ? '🔄' : '⏳', tit: `${nick} · ${re ? 'se reintenta solo' : 'haciéndose en la nube'}`,
+            txt: pt.txt, botones: [ver], onX: () => { const v = VIG.get(c.id); if (v) v.callado = true; } });
+    }
+    const probs = problemasDe(c).filter(p => !p.info);
+    if (!probs.length) return avisoLat(c.id, { tipo: 'ok', ico: '✅', tit: `${nick} · listo`, txt: pt.txt, ms: 9000 });
+    avisoLat(c.id, { tipo: 'mal', ico: '⚠️', tit: `${nick} · algo no salió`, txt: probs.map(p => p.txt).join(' · '),
+        botones: [{ t: '🔁 Reintentar', fn: () => abrirEtiqueta(buscarC(c.id) || c, { soloFallas: true }) }, ver] });
+}
+// Sigue la tarea desde acá (para el aviso); la nube la termina igual aunque se cierre la app
+async function vigilar(c, ms = 10 * 60e3) {
+    VIG.set(c.id, { ...(VIG.get(c.id) || {}), hasta: Date.now() + ms, firma: firmaTarea(c) });
+    avisoTarea(c);
+    if (_vigOn) return;
+    _vigOn = true;
+    try {
+        while (VIG.size) {
+            await sleep(document.hidden ? 6000 : 3000);
+            if (document.hidden) continue;
+            for (const [id, w] of [...VIG]) {
+                let d; try { d = await api('/api/cambios/uno?id=' + encodeURIComponent(id)); } catch (e) { continue; }
+                if (!d || !d.cambio) { VIG.delete(id); continue; }
+                const c2 = normCambio(d.cambio), f = firmaTarea(c2);
+                if (f !== w.firma) { w.firma = f; reemplazar(c2); avisoTarea(c2); }
+                if (!tareaAbierta(c2)) VIG.delete(id);
+                else if (Date.now() > w.hasta) {                 // sigue (PC apagada, Ecom caído…): se termina sola en la nube
+                    VIG.delete(id);
+                    if (!w.callado) avisoLat(id, { tipo: 'aviso', ico: '🔄', tit: `${c2.nick || c2.comprador || ''} · sigue en la nube`,
+                        txt: partesTarea(c2).txt + ' · se termina sola; si algo falla queda en ⚠️', ms: 15000 });
+                }
+            }
+        }
+    } finally { _vigOn = false; }
+}
+// "Ver": el cartel con el detalle de cada paso (el de antes), por si se quiere mirar
+function verTarea(id) {
+    const c = buscarC(id); if (!c) return;
+    seguirTarea(c, cartelPasos(`↻ Cambio · ${c.nick || c.comprador || ''}`), { conCaso: true });
+}
+
+// ── Cola en el celu: si no hay conexión con la nube, se guarda y se manda sola cuando vuelve ──
+const COLA_LS = 'cambios_cola_nube';
+const colaLeer = () => { try { return JSON.parse(localStorage.getItem(COLA_LS) || '[]'); } catch (e) { return []; } };
+const colaGuardar = L => { try { L.length ? localStorage.setItem(COLA_LS, JSON.stringify(L)) : localStorage.removeItem(COLA_LS); } catch (e) {} };
+let _colaT = null, _colaOn = false;
+function encolarProceso(c, pasos) {
+    const nick = c.nick || c.comprador || '';
+    colaGuardar([...colaLeer().filter(x => x.id !== c.id), { id: c.id, nick, pasos, ts: Date.now() }]);
+    avisoLat(c.id, { tipo: 'aviso', ico: '📶', tit: `${nick} · sin conexión con la nube`, txt: 'Quedó en cola en este celu: se manda sola apenas vuelva la señal (con la app abierta).' });
+    clearTimeout(_colaT); _colaT = setTimeout(vaciarCola, 20e3);
+}
+async function vaciarCola() {
+    clearTimeout(_colaT);
+    if (_colaOn || !colaLeer().length || !clave()) return;
+    _colaOn = true;
+    try {
+        for (const it of colaLeer()) {
+            let d;
+            try { d = await api('/api/cambios/procesar', { id: it.id, pasos: it.pasos }); }
+            catch (e) {
+                if (e.status === 404 || e.status === 400) {      // la nube no lo quiere (no existe / nada para hacer): se saca
+                    colaGuardar(colaLeer().filter(x => x.id !== it.id));
+                    avisoLat(it.id, { tipo: 'mal', ico: '⚠️', tit: `${it.nick} · la nube no lo aceptó`, txt: e.message });
+                    continue;
+                }
+                _colaT = setTimeout(vaciarCola, 30e3); return;    // sigue sin conexión: se prueba de nuevo
+            }
+            colaGuardar(colaLeer().filter(x => x.id !== it.id));
+            if (d && d.cambio) { const c = normCambio(d.cambio); reemplazar(c); vigilar(c); }
+        }
+    } finally { _colaOn = false; }
+}
+window.addEventListener('online', () => vaciarCola());
+
+// Le pide a la NUBE que haga los pasos (caso, imprimir, Ecom, hecho): sin cartel, no hay que esperar
+async function mandarANube(c, pasos) {
+    const nick = c.nick || c.comprador || '';
     let hdrs = {};
     if (pasos.ecom && pasos.ecom.length) {          // la nube tiene su propia clave del stock; la del celu va si está
         const k = claveStock();
         if (k) hdrs = { 'X-Clave-Stock': k };
     }
-    const R = cartelPasos(titulo);
-    R.paso('nube', '⏳', 'Mandando a la nube…');
+    VIG.delete(c.id);
+    avisoLat(c.id, { tipo: 'esp', ico: '⏳', tit: `${nick} · mandando a la nube…` });
     let d;
     try { d = await api('/api/cambios/procesar', { id: c.id, pasos }, hdrs); }
     catch (e) {
-        R.paso('nube', '❌', 'No se pudo mandar a la nube', esc(e.clave ? 'Falta la clave de la nube' : (e.message || String(e))) + '<br>No se hizo nada.');
-        R.boton('OK'); return;
+        if (e.clave) return avisoLat(c.id, { tipo: 'mal', ico: '🔑', tit: `${nick} · no se mandó`, txt: 'Falta la clave de la nube.' });
+        if (e.status === 404 || e.status === 400) return avisoLat(c.id, { tipo: 'mal', ico: '⚠️', tit: `${nick} · la nube no lo aceptó`, txt: e.message });
+        return encolarProceso(c, pasos);             // sin conexión: queda en cola y se manda sola
     }
-    if (!d.cambio) { R.paso('nube', '❌', 'La nube no lo aceptó', esc(d.error || '')); R.boton('OK'); return; }
-    R.quitar('nube');
-    if (!d.ok) toast('Ya se estaba haciendo: te muestro cómo va');
-    return seguirTarea(normCambio(d.cambio), R, info);
+    if (!d || !d.cambio) return avisoLat(c.id, { tipo: 'mal', ico: '⚠️', tit: `${nick} · la nube no lo aceptó`, txt: (d && d.error) || '' });
+    if (!d.ok) toast('Ya se estaba haciendo en la nube');
+    const cc = normCambio(d.cambio);
+    reemplazar(cc);
+    vigilar(cc);
 }
 // Muestra el avance hasta que termina. Si cerrás el cartel (o la app), la nube sigue igual.
 async function seguirTarea(c, R, info) {
@@ -2090,6 +2399,29 @@ async function seguirTarea(c, R, info) {
     return c;
 }
 
+// Qué tiene que hacer la nube: caso (si falta) + etiqueta / ticket + Ecom + hecho
+function armarPasos(c, f, imp, sid, imprimir) {
+    const x = c.extra || {}, valor = numValor(f.valor);
+    const caso = (x.caso && x.caso.id) || '%%CASO%%';          // la nube pone el número cuando crea el caso
+    const pasos = {};
+    if (!x.caso) {
+        // " ; " separa artículos (una coma puede ser parte del nombre): Envíos Flex los muestra uno por renglón
+        const lista = t => t.split('\n').map(x => x.trim()).filter(Boolean).join(' ; ');
+        const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.tel ? 'Tel: ' + f.tel : '', f.nota]
+            .filter(Boolean).join(' · ').slice(0, 450);
+        pasos.caso = { shippingId: sid || ('MAN-' + Date.now()), orderId: c.venta || '', comprador: c.nick || f.nombre,
+            zona: String(f.zona || '').trim(), cuenta: c.cuenta || '', tipo: 'cambio', valor: String(valor), fechaEstimada: dmyIso(f.fecha),
+            notas, direccion: [f.calle, f.ref, f.zona].filter(Boolean).join(' · '), chofer: '' };
+    }
+    if (imprimir) {
+        if (imp.grande) pasos.grande = { html: etiquetaHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (etiqueta)` };
+        if (imp.oficina) pasos.oficina = { html: ticketHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (ticket)` };
+        const pe = imp.ecom ? pendientesEcom(c) : [];
+        if (pe.length) { pasos.ecom = pe.map(i => ({ sku: i.sku, q: i.q })); pasos.motivo = motivoEcom(c); }
+        if (imp.hecho && c.estado !== 'hecho') pasos.hecho = true;
+    }
+    return pasos;
+}
 async function etqAccion(imprimir, btn) {
     let { c, f } = ETQ;
     const valor = numValor(f.valor);
@@ -2100,43 +2432,14 @@ async function etqAccion(imprimir, btn) {
     // teléfono / dirección / valor escritos a mano: quedan guardados en el cambio (para reimprimir igual)
     const g = (c.extra && c.extra.etq) || {};
     if (ETQ_CAMPOS.some(k => String(f[k] || '') !== String(g[k] || ''))) {
-        try { c = await guardarEnNube({ ...c, extra: { ...(c.extra || {}), etq: Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(f[k] || '')])) } }); ETQ.c = c; reemplazar(c); } catch (e) {}
+        if (btn) btn.disabled = true;
+        try { c = await guardarEnNube({ ...c, extra: { ...(c.extra || {}), etq: Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(f[k] || '')])) } }); reemplazar(c); } catch (e) {}
     }
-    const x = c.extra || {};
     if (tareaAbierta(c)) toast('Ya se está haciendo en la nube');
-    const caso = (x.caso && x.caso.id) || '%%CASO%%';          // la nube pone el número cuando crea el caso
-    const pasos = {};
-    if (!x.caso) {
-        // " ; " separa artículos (una coma puede ser parte del nombre): Envíos Flex los muestra uno por renglón
-        const lista = t => t.split('\n').map(x => x.trim()).filter(Boolean).join(' ; ');
-        const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.tel ? 'Tel: ' + f.tel : '', f.nota]
-            .filter(Boolean).join(' · ').slice(0, 450);
-        pasos.caso = { shippingId: ETQ.sid || ('MAN-' + Date.now()), orderId: c.venta || '', comprador: c.nick || f.nombre,
-            zona: f.zona.trim(), cuenta: c.cuenta || '', tipo: 'cambio', valor: String(valor), fechaEstimada: dmyIso(f.fecha),
-            notas, direccion: [f.calle, f.ref, f.zona].filter(Boolean).join(' · '), chofer: '' };
-    }
-    if (imprimir) {
-        if (ETQ.imp.grande) pasos.grande = { html: etiquetaHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (etiqueta)` };
-        if (ETQ.imp.oficina) pasos.oficina = { html: ticketHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (ticket)` };
-        const pe = ETQ.imp.ecom ? pendientesEcom(c) : [];
-        if (pe.length) { pasos.ecom = pe.map(i => ({ sku: i.sku, q: i.q })); pasos.motivo = motivoEcom(c); }
-        if (ETQ.imp.hecho && c.estado !== 'hecho') pasos.hecho = true;
-    }
-    if (!Object.keys(pasos).length) return toast('Nada para hacer');
-    if (btn) btn.disabled = true;
-    await pedirProceso(c, pasos, `↻ Cambio · ${c.nick || f.nombre || ''}`, {
-        conCaso: true,
-        casoDet: `Cambio · vence el ${dmyIso(f.fecha)} · $ ${valor.toLocaleString('es-AR')}`,
-        alCerrar: cf => {                                    // al tocar OK / Cerrar
-            if (!ETQ || ETQ.c.id !== cf.id) return;
-            if (cf.estado === 'hecho' || tareaAbierta(cf)) return cerrarSub();
-            const P = ((cf.extra || {}).tarea || {}).pasos || {};
-            ['grande', 'oficina'].forEach(k => { if (P[k] && P[k].estado === 'impresa') ETQ.imp[k] = false; });   // si reintenta, no se repite
-            ETQ.c = cf; ETQ.imp.ecom = descPendiente(cf);
-            $('sub').classList.add('open'); pintarEtiqueta();        // (si venía del formulario, la pantalla se abre recién ahora)
-        }
-    });
-    if (btn && btn.isConnected) btn.disabled = false;
+    const pasos = armarPasos(c, f, ETQ.imp, ETQ.sid, imprimir);
+    if (!Object.keys(pasos).length) { if (btn) btn.disabled = false; return toast('Nada para hacer'); }
+    cerrarSub();                                  // no hay que esperar: el avance va en el aviso de al costado
+    await mandarANube(c, pasos);
 }
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2493,12 +2796,17 @@ function cambiarTab(t) {
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => cambiarTab(b.dataset.tab));
 $('btnRefrescar').onclick = () => { if (!CARGANDO) refrescar(); };
 $('btnNuevo').onclick = () => { if (!clave()) return pintarClave(); abrirForm(null); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !CARGANDO && !$('hoja').classList.contains('open')) refrescar(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) vaciarCola(); if (!document.hidden && !CARGANDO && !$('hoja').classList.contains('open')) refrescar(); });
 window.addEventListener('popstate', () => {
     if ($('sub').classList.contains('open') && $('hoja').classList.contains('open')) {   // atrás con la sub-hoja abierta: cerrar solo esa
         cerrarSub(); try { history.pushState({ hoja: 1 }, ''); } catch (e) {} return;
     }
     if (!$('hoja').classList.contains('open')) return;
+    // atrás del celu = volver una pantalla (hasta la primera; ahí recién cierra)
+    if (F && F._paso !== F._inicio && pasosForm().indexOf(F._paso) > 0) {
+        const n = $('fNota'); if (n) F.nota = n.value;
+        pasoAtras(); try { history.pushState({ hoja: 1 }, ''); } catch (e) {} return;
+    }
     if (F && F._nuevo && F.venta && !confirm('¿Salir sin guardar este cambio?')) { try { history.pushState({ hoja: 1 }, ''); } catch (e) {} return; }
     cerrarForm(true);
 });
@@ -2506,6 +2814,7 @@ window.addEventListener('popstate', () => {
 leerCache();
 if (PEND.length) pintar();
 refrescar();
+setTimeout(vaciarCola, 1500);                 // lo que quedó sin mandar a la nube (sin señal)
 cargarCatalogo().then(() => { if (F) pintarForm(); if (clave()) pintar(); });
 
 // Abierta desde otra app (ej. Mensajes → "🔁 Cambiar") con ?venta=N: cambio nuevo ya buscando

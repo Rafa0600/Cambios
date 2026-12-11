@@ -2239,12 +2239,24 @@ async function mapaEtiqueta(lat, lng) {
         return url.length < 55000 ? url : '';                 // la nube acepta hasta 80 KB de etiqueta
     } catch (e) { return ''; }
 }
+// SVG de un QR ya armado, CORTO (cada tira de cuadritos seguidos va en un solo trazo): la nube guarda hasta 80 000 caracteres de etiqueta
+function qrSVG(q, margen, modPx) {
+    const n = q.getModuleCount(), tot = n + 2 * margen; let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        if (!q.isDark(y, x)) continue;
+        let l = 1; while (x + l < n && q.isDark(y, x + l)) l++;
+        d += `M${x + margen} ${y + margen}h${l}v1h-${l}z`; x += l - 1;
+    }
+    const tam = modPx ? ` width="${(tot * modPx).toFixed(2)}" height="${(tot * modPx).toFixed(2)}"` : '';
+    return `<svg xmlns="http://www.w3.org/2000/svg"${tam} viewBox="0 0 ${tot} ${tot}" shape-rendering="crispEdges">` +
+        `<rect width="${tot}" height="${tot}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 function qrMapaSVG(lat, lng) {
     if (!lat || !lng || typeof qrcode !== 'function') return '';
     try {
         const q = qrcode(0, 'M');
         q.addData(`https://www.google.com/maps/search/?api=1&query=${(+lat).toFixed(6)},${(+lng).toFixed(6)}`); q.make();
-        return q.createSvgTag({ scalable: true, margin: 0 });
+        return qrSVG(q, 0);
     } catch (e) { return ''; }
 }
 const numValor = v => Math.round(Number(String(v || '').replace(/\./g, '').split(',')[0].replace(/\D/g, '')) || 0);
@@ -2269,30 +2281,14 @@ async function abrirEtiqueta(c, op) {
     pintarEtiqueta();
 }
 
-// Código de barras Code 128 (SVG, sin librerías) para el lector de la PC: el nº de venta abajo de la etiqueta
-// → el programa de Devoluciones (Etiquetas ML) lo toma como venta/pack (16 dígitos) cuando el paquete vuelve.
-const C128 = ('212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 ' +
-    '123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 ' +
-    '111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 ' +
-    '231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 ' +
-    '141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 ' +
-    '124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 ' +
-    '311141 411131 211412 211214 211232 2331112').split(' ');
-function code128(txt) {                       // → lista de anchos (barra, espacio, barra…) en módulos
-    txt = String(txt || '');
-    const soloNum = /^\d+$/.test(txt) && txt.length % 2 === 0;
-    const vals = soloNum ? [105, ...txt.match(/\d\d/g).map(Number)]               // set C: de a dos dígitos
-        : [104, ...[...txt].map(ch => Math.min(95, Math.max(0, ch.charCodeAt(0) - 32)))];   // set B
-    const chk = vals.reduce((a, v, i) => a + v * (i || 1), 0) % 103;
-    return [...vals, chk, 106].map(v => C128[v]).join('').split('').map(Number);
-}
-function barrasSVG(txt, modPx, altoPx) {
-    const w = code128(txt), Q = 10;                        // 10 módulos de margen blanco a cada lado
-    const tot = w.reduce((a, b) => a + b, 0) + 2 * Q;
-    let x = Q, r = '';
-    w.forEach((n, i) => { if (i % 2 === 0) r += `<rect x="${x}" y="0" width="${n}" height="1"/>`; x += n; });
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${(tot * modPx).toFixed(2)}" height="${altoPx}" viewBox="0 0 ${tot} 1" ` +
-        `preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="${tot}" height="1" fill="#fff"/><g fill="#000">${r}</g></svg>`;
+// QR chiquito en la punta de abajo con el nº de VENTA (solo los 16 dígitos): cuando devuelven el paquete, el lector de la PC
+// lo tipea en ↩ Devoluciones (Etiquetas ML), que toma 16 dígitos como venta/pack. Módulo ≈ 1 css px = 3 puntos a 203 dpi
+function qrVentaSVG(txt, modPx) {
+    if (!txt || typeof qrcode !== 'function') return '';
+    try {
+        const q = qrcode(0, 'M'); q.addData(String(txt), /^\d+$/.test(txt) ? 'Numeric' : 'Byte'); q.make();
+        return qrSVG(q, 2, modPx);
+    } catch (e) { return ''; }
 }
 
 function etiquetaHTML(f, caso, c) {
@@ -2305,7 +2301,7 @@ function etiquetaHTML(f, caso, c) {
     // mapita + QR "Ver en el mapa": solo si ML tiene el punto. Con nota/urgente queda más bajo (que entre todo)
     const qr = qrMapaSVG(f.lat, f.lng);
     const venta = String((c && c.venta) || '').replace(/\D/g, '');
-    const conBarras = venta.length >= 10;               // abajo de todo: código de barras con el nº de venta
+    const qrV = venta.length >= 10 ? qrVentaSVG(venta, 1) : '';      // QR chiquito en la punta con el nº de venta
     const geoH = (f.nota || f.urgente) ? 30 : 39;
     const geo = (f.mapa || qr) ? `<div class="geo">${f.mapa ? `<div class="map"><img src="${f.mapa}"></div>` : ''}` +
         (qr ? `<div class="qr"><div class="qrb">${qr}</div><b>VER EN EL MAPA</b></div>` : '') + '</div>' : '';
@@ -2329,14 +2325,11 @@ function etiquetaHTML(f, caso, c) {
 .foot{margin-top:auto;padding-top:${mm(1.8)};border-top:1px solid #000;display:flex;justify-content:space-between;align-items:baseline;font-size:${mm(2.6)};color:#444}
 .caso{font-size:${mm(4)};font-weight:700;color:#000}.caso b{font-family:Consolas,monospace;font-weight:900;font-size:${mm(5.5)}}
 .ven{font-family:Consolas,monospace;font-weight:900;color:#000;font-size:${mm(3.2)}}
-.bc{margin-top:auto;padding-top:${mm(1.5)};border-top:1px solid #000;display:flex;flex-direction:column;align-items:center}
-.bc svg{display:block}
-.bcn{display:flex;justify-content:space-between;width:100%;font-size:${mm(2.6)};color:#444;margin-top:${mm(.6)};line-height:1}
-.bcn b{font-family:Consolas,monospace;font-weight:900;color:#000;font-size:${mm(3.4)};letter-spacing:.06em}
+.foot.qr{align-items:flex-end;padding-top:${mm(1)}}.foot.qr>span:first-child{padding-bottom:${mm(.8)}}
+.fr{display:flex;align-items:flex-end;gap:${mm(1.2)}}.fr .ven{padding-bottom:${mm(.8)}}.fr svg{display:block}
 .casoG{margin-top:auto;text-align:center;border:2px solid #000;border-radius:${mm(2)};padding:${mm(1.5)} 0;font-size:${mm(4)};font-weight:700;letter-spacing:.04em}
 .casoG b{display:block;font-family:Consolas,monospace;font-weight:900;font-size:${mm(11)};line-height:1;letter-spacing:.02em}
 .casoG + .foot{margin-top:${mm(2)}}
-.casoG + .bc,.ban + .bc{margin-top:${mm(1.5)}}
 .ban + .casoG{margin-top:${mm(2.5)}}
 .geo{display:flex;gap:${mm(3)};justify-content:center;margin:${mm(1)} 0 ${mm(2)}}
 .geo .map{width:${mm(50)};height:${mm(geoH)};border:1.5px solid #000;border-radius:${mm(1.5)};overflow:hidden}
@@ -2355,10 +2348,8 @@ function etiquetaHTML(f, caso, c) {
         (f.nota ? `<div class="nota">${esc(f.nota)}</div>` : '') + geo +
         (c.traer ? '<div class="ban"><b>↻ CAMBIO ↻</b><span>RETIRAR PAQUETE ANTERIOR</span></div>' : '') +
         (caso ? `<div class="casoG">CASO<b>${esc(caso)}</b></div>` : '') +
-        (conBarras
-            ? `<div class="bc">${barrasSVG(venta, 1.33, Math.round(2.65 * 8))}<div class="bcn"><span>mikra.com.ar</span><span>VENTA <b>${esc(venta)}</b></span></div></div></div>`
-            : `<div class="foot"><span>mikra.com.ar</span><span class="ven">Venta #${esc(String(c.venta || '').slice(-8))}</span></div></div>`);
-    // Que SIEMPRE entre todo (el código de barras y el caso van abajo de todo): si no entra, se achica el mapa/QR
+        `<div class="foot${qrV ? ' qr' : ''}"><span>mikra.com.ar</span><span class="fr"><span class="ven">Venta #${esc(String(c.venta || '').slice(-8))}</span>${qrV}</span></div></div>`;
+    // Que SIEMPRE entre todo (el caso y el QR de la venta van abajo de todo): si no entra, se achica el mapa/QR
     // (hasta 22 mm), después las letras un poco (88 %); si igual no entra se saca el mapa y las letras se achican hasta 70 %
     const ajustar = `<script>(function(){var e=document.querySelector('.e');if(!e)return;var k=2.65,g=e.querySelector('.geo');
 function sobra(){return e.scrollHeight-e.clientHeight>1}

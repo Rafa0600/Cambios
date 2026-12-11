@@ -425,6 +425,17 @@
         .aviso-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
         .aviso-btns .btn2 { height: 46px; font-size: 14.5px; }
         .ok-txt { color: var(--green); font-weight: 700; margin: 12px 0 0; font-size: 14.5px; }
+        /* tirar para abajo NO recarga la página mientras cargás un cambio (se perdía lo cargado) */
+        .hoja-bd, .sub-in { overscroll-behavior: contain; }
+        html:has(.hoja.open), html:has(.sub.open), body:has(.hoja.open), body:has(.sub.open) { overscroll-behavior-y: none; }
+        /* 🔎 buscar en la lista (pendientes y hechos) */
+        .lbusq { display: flex; gap: 6px; max-width: 680px; margin: 8px auto 2px; }
+        .lbusq[hidden] { display: none; }
+        .lbusq input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border-bright); background: var(--surface-2);
+            color: var(--text); padding: 0 12px; font-size: 15px; }
+        .ok-chip.rep { color: var(--orange); background: rgba(255,170,68,.1); border-color: rgba(255,170,68,.5); font-weight: 700; text-align: left; }
+        .etq-caso { margin: 2px 0 4px; }
+        .etq-caso button.on.si { background: rgba(0,230,118,.16); color: var(--green); }
         .clave-box { max-width: 380px; margin: 60px auto; text-align: center; padding: 0 20px; }
         .clave-box p { color: var(--muted-2); font-size: 14px; margin: 10px 0 16px; line-height: 1.5; }
     </style>
@@ -435,6 +446,7 @@
         <h1>🔁 <span>Cambios</span></h1>
         <button class="hdr-btn" id="btnAlertas" title="Errores y avisos" hidden>⚠️<i id="alertasN"></i></button>
         <button class="hdr-btn" id="btnAvisos" title="Avisos al celular">🔕</button>
+        <button class="hdr-btn" id="btnBuscar" title="Buscar un cambio">🔎</button>
         <button class="hdr-btn" id="btnRefrescar" title="Actualizar">⟳</button>
     </div>
     <div class="resumen" id="resumen"></div>
@@ -442,6 +454,7 @@
         <button class="tab on" data-tab="pend">Pendientes</button>
         <button class="tab" data-tab="hechos">Hechos</button>
     </div>
+    <div class="lbusq" id="lbusq" hidden><input id="qLista" type="search" placeholder="Usuario, nº de venta o de caso" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="hdr-btn" id="qCerrar" title="Cerrar la búsqueda">✕</button></div>
 </header>
 <main id="lista"><div class="cargando">Cargando…</div></main>
 <button class="fab" id="btnNuevo">＋ Nuevo cambio</button>
@@ -944,11 +957,20 @@ function cardHTML(c) {
               `<div class="c-meta">Cargado ${esc(cuandoTxt(c.creado))}${c.actualizado && c.actualizado !== c.creado ? ' · editado ' + esc(cuandoTxt(c.actualizado)) : ''}</div>`) +
         `</div></div>`;
 }
+// El mismo nº de caso de Flex en 2 cambios distintos: devuelve el cambio ANTERIOR que ya lo tenía
+// (antes del 11-12 un cambio nuevo de la misma venta reusaba el caso abierto y se pisaban)
+function casoRepetido(c) {
+    const id = c && c.extra && c.extra.caso && c.extra.caso.id; if (!id) return null;
+    return [...PEND, ...HECHOS].filter(o => o.id !== c.id && o.extra && o.extra.caso && o.extra.caso.id === id && String(o.creado || '') < String(c.creado || ''))
+        .sort((a, b) => String(a.creado).localeCompare(String(b.creado)))[0] || null;
+}
 // Caso de Flex y descuento de Ecom (guardados en extra)
 function estadoExtraHTML(c) {
     const x = c.extra || {}, out = [];
     if (tareaAbierta(c)) out.push(`<span class="ok-chip corre">⏳ Haciéndose en la nube…</span>`);
-    if (x.caso) out.push(`<span class="ok-chip">🏷️ Caso ${esc(x.caso.id)}${x.caso.impreso ? ' · impresa' : ''}</span>`);
+    const rep = casoRepetido(c);
+    if (rep) out.push(`<button class="ok-chip rep" data-acc="casonuevo">⚠️ El caso ${esc(x.caso.id)} es del cambio del ${esc(ddmm(String(rep.creado).slice(0, 10)))} · tocá para hacer uno nuevo</button>`);
+    else if (x.caso) out.push(`<span class="ok-chip">🏷️ Caso ${esc(x.caso.id)}${x.caso.impreso ? ' · impresa' : ''}</span>`);
     if (x.desc && (x.desc.items || []).some(i => i.ok)) {
         const enLleva = new Set(loQueSale(c).map(i => String(i.sku)));
         const sueltos = x.desc.items.filter(i => i.ok && !enLleva.has(String(i.sku)));
@@ -999,10 +1021,26 @@ function resumenCorto(c) {
     return { fotos: sel.map(i => i.img).filter(Boolean).slice(0, 3), txt };
 }
 
+// 🔎 Buscar: usuario, nombre, nº de venta / envío / caso, artículo o nota, en pendientes Y hechos
+let QLISTA = '';
+const normQ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function coincideQ(c, pal) {
+    const x = c.extra || {}, its = c.items || [];
+    const hay = normQ([c.nick, c.comprador, c.venta, c.envio, x.caso && x.caso.id, x.caso && x.caso.antes, c.nota,
+        ...its.map(i => [i.n, i.c, i.t, i.nuevo && i.nuevo.n, i.nuevo && i.nuevo.c].join(' '))].join(' '));
+    return pal.every(p => hay.includes(p));
+}
 function pintar() {
     pintarResumen();
     pintarAlertas();
     const el = $('lista');
+    if (QLISTA.trim()) {
+        const pal = normQ(QLISTA).split(/\s+/).filter(Boolean);
+        const res = [...PEND, ...HECHOS].filter(c => coincideQ(c, pal));
+        el.innerHTML = `<div class="grupo-t"><b>🔎 ${res.length} resultado${res.length === 1 ? '' : 's'}</b><span>pendientes y hechos</span></div>` +
+            (res.map(cardHTML).join('') || `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`);
+        return;
+    }
     if (TAB === 'hechos') {
         if (!HECHOS_CARGADOS && !HECHOS.length) { el.innerHTML = '<div class="cargando">Cargando hechos…</div>'; return; }
         if (!HECHOS.length) { el.innerHTML = '<div class="vacio"><big>✅</big>Todavía no hay cambios hechos.</div>'; return; }
@@ -1112,6 +1150,7 @@ $('lista').addEventListener('click', async e => {
     if (acc === 'marcar') return marcarDescontado(c);
     if (acc === 'wa') return compartirWA(c);
     if (acc === 'etiqueta') return abrirEtiqueta(c);
+    if (acc === 'casonuevo') return abrirEtiqueta(c, { casoNuevo: true });
     if (acc === 'mover') {
         const ya = card.querySelector('.mover');
         if (ya) { ya.remove(); return; }
@@ -1149,7 +1188,29 @@ function abrirForm(c) {
     pintarForm();
     if (!c) setTimeout(() => { const i = $('fBusq'); if (i) i.focus(); }, 50);
 }
+// Borrador del cambio NUEVO a medio cargar: si la página se recarga sin querer (tirar para abajo) o Android
+// la cierra al ir a otra app, al volver sigue donde estaba. Se borra al guardar o al salir con ✕.
+const BORR_LS = 'cambios_borrador_v1';
+function guardarBorrador() {
+    if (!F || !F._nuevo || !F.venta) return;
+    try { localStorage.setItem(BORR_LS, JSON.stringify({ t: Date.now(), F: { ...F, _etq: null, _conq: null } })); } catch (e) {}
+}
+function borrarBorrador() { try { localStorage.removeItem(BORR_LS); } catch (e) {} }
+function retomarBorrador() {
+    let b = null; try { b = JSON.parse(localStorage.getItem(BORR_LS) || 'null'); } catch (e) {}
+    if (!b || !b.F || !b.F.venta || Date.now() - b.t > 24 * 3600e3) return borrarBorrador();
+    if (F) return;
+    abrirForm(null);
+    F = { ...b.F, _etq: null, _conq: null, _pintado: null }; PICK = null;
+    pintarForm();
+    avisoLat('borrador', { tipo: 'aviso', ico: '📝', tit: `Seguís con el cambio de ${F.nick || F.comprador || ''}`, txt: 'Había quedado a medio cargar: lo recuperé.',
+        botones: [{ t: 'Descartar', fn: () => { if (confirm('¿Descartar el cambio que estabas cargando?')) cerrarForm(); } }], ms: 9000 });
+}
+window.addEventListener('beforeunload', e => { if (F && F._nuevo && F.venta) { guardarBorrador(); e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('pagehide', guardarBorrador);
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardarBorrador(); });
 function cerrarForm(desdeAtras) {
+    borrarBorrador(); quitarAviso('borrador');
     $('hoja').classList.remove('open'); document.body.style.overflow = ''; F = null;
     cerrarSub();
     if (!desdeAtras && history.state && history.state.hoja) { try { history.back(); } catch (e) {} }
@@ -1242,6 +1303,7 @@ function pintarForm() {
     F._pintado = p;
     h += `<div class="wz-cuerpo${anim}"><div class="wz-n">Paso ${i + 1} de ${L.length}</div><div class="wz-tit">${esc(tit)}</div>${cuerpo}</div>`;
     $('form').innerHTML = h;
+    guardarBorrador();
     if (PICK && PICK.buscar && $('pRes')) pintarBusquedaArt();
     if (F._nuevo && F.venta && !F._etq) cargarEtqForm();
     if (p === 'fin' && F._nuevo && F.venta) pintarEtqForm();
@@ -1558,7 +1620,7 @@ $('form').addEventListener('input', e => {
         if (v.length < 3 || esNumero(v)) { BUSQ.sug = []; BUSQ.seq++; pintarRes(); return; }
         _sugT = setTimeout(() => buscar(v, true), 650);        // autocompletar mientras escribe
     }
-    if (e.target.id === 'fNota' && F) F.nota = e.target.value;
+    if (e.target.id === 'fNota' && F) { F.nota = e.target.value; guardarBorrador(); }
     if (e.target.id === 'pBuscar' && PICK) { PICK.q = e.target.value; pintarBusquedaArt(); }
     const fe = e.target.dataset && e.target.dataset.fe;
     if (fe && F && F._etq) { F._etq.f[fe] = e.target.value; F._etq.tocado[fe] = true; if (fe === 'valor' || fe === 'zona') pintarBotonGuardar(); }
@@ -1966,6 +2028,8 @@ async function abrirEtiqueta(c, op) {
     ETQ.llevaAuto = lleva.join('\n');
     // qué hace el botón: todo marcado (lo que no aplica, apagado); se destilda lo que no se quiera
     ETQ.imp = { grande: true, oficina: true, ecom: descPendiente(c), hecho: c.estado !== 'hecho' };
+    // ya tiene caso: reimprimir con ese, o uno NUEVO (otro envío para la misma venta). Si el caso es de otro cambio: nuevo
+    ETQ.casoNuevo = !!(c.extra && c.extra.caso) && (!!(op && op.casoNuevo) || !!casoRepetido(c));
     if (op && op.soloFallas) {          // "Reintentar" desde ⚠️: solo lo que no salió
         const P = (((c.extra || {}).tarea) || {}).pasos || {};
         ['grande', 'oficina'].forEach(k => { ETQ.imp[k] = !!(P[k] && P[k].estado !== 'impresa'); });
@@ -2078,9 +2142,17 @@ function opcionesHTML(c = ETQ.c, im = ETQ.imp) {
         op('ecom', '➖ Descontar de Ecom', yaDesc, loQueSale(c).some(i => i.sku) ? 'Ya descontado de Ecom' : 'Ecom: sin SKU') +
         op('hecho', '✅ Marcar hecho', hecho, 'Ya está hecho');
 }
+function casoElegirHTML() {
+    const x = ETQ.c.extra || {}, id = x.caso.id, rep = casoRepetido(ETQ.c);
+    return `<div class="toggle etq-caso"><button class="${ETQ.casoNuevo ? '' : 'on'}" data-casonuevo="0">🔁 Mismo caso ${esc(id)}</button>` +
+        `<button class="${ETQ.casoNuevo ? 'on si' : ''}" data-casonuevo="1">🆕 Caso nuevo</button></div>` +
+        (ETQ.casoNuevo ? `Se crea OTRO caso en Flex (vence el ${esc(dmyIso(ETQ.f.fecha))}) y todo sale con el número nuevo.`
+            : `Reimprime con el caso <b style="color:var(--text)">${esc(id)}</b> (el mismo de Flex).`) +
+        (rep ? ` <b style="color:var(--orange)">⚠️ El ${esc(id)} es del cambio del ${esc(ddmm(String(rep.creado).slice(0, 10)))}.</b>` : '');
+}
 function textoBotonEtq() {
     const im = ETQ.imp, x = ETQ.c.extra || {}, partes = [];
-    if (!x.caso) partes.push('crear caso');
+    if (!x.caso) partes.push('crear caso'); else if (ETQ.casoNuevo) partes.push('crear caso nuevo');
     if (im.grande || im.oficina) partes.push('imprimir');
     if (im.ecom && descPendiente(ETQ.c)) partes.push('descontar Ecom');
     if (im.hecho && ETQ.c.estado !== 'hecho') partes.push('marcar hecho');
@@ -2096,7 +2168,7 @@ function pintarEtiqueta() {
         // arriba y fijo: el botón y qué hace
         `<div class="etq-top"><button class="guardar" id="etqImprimir">${textoBotonEtq()}</button>` +
             `<div class="etq-imp" id="etqOpc">${opcionesHTML()}</div>` +
-            `<div class="ayuda" id="etqEstado" style="text-align:center;margin:6px 0 0">${caso ? `Caso <b style="color:var(--text)">${esc(caso)}</b> ya creado en Flex.` : `Se crea el caso en Flex (Cambio, vence el ${esc(dmyIso(f.fecha))}).`}</div></div>` +
+            `<div class="ayuda" id="etqEstado" style="text-align:center;margin:6px 0 0">${caso ? casoElegirHTML() : `Se crea el caso en Flex (Cambio, vence el ${esc(dmyIso(f.fecha))}).`}</div></div>` +
         (ETQ.tapada ? `<div class="chat-aviso" style="margin-top:10px">Mercado Libre ya no muestra la dirección de esta venta: completala a mano.</div>` : '') +
         `<div class="etq-form">` +
         // lo que más se escribe
@@ -2123,6 +2195,8 @@ function pintarEtiqueta() {
             $('etqOpc').innerHTML = opcionesHTML(); $('etqImprimir').textContent = textoBotonEtq();
             return;
         }
+        const cn = e.target.closest('[data-casonuevo]');
+        if (cn) { ETQ.casoNuevo = cn.dataset.casonuevo === '1'; $('etqEstado').innerHTML = casoElegirHTML(); $('etqImprimir').textContent = textoBotonEtq(); if ($('etqVp') && $('etqVp').open) refrescarPrev(); return; }
         if (e.target.closest('#etqImprimir')) {
             if (textoBotonEtq() === 'Nada marcado') return toast('Marcá qué querés hacer');
             return etqAccion(true, e.target.closest('button'));
@@ -2138,14 +2212,15 @@ function pintarEtiqueta() {
 function refrescarPrev() {
     const fr = $('etqPrev'); if (!fr || !ETQ) return;
     const x = ETQ.c.extra || {};
-    fr.srcdoc = etiquetaHTML(ETQ.f, (x.caso && x.caso.id) || '#…', ETQ.c);
+    const casoV = (!ETQ.casoNuevo && x.caso && x.caso.id) || '#…';
+    fr.srcdoc = etiquetaHTML(ETQ.f, casoV, ETQ.c);
     const w = ($('subIn').clientWidth || 340) - 28, s = Math.min(1.3, w / 265);
     fr.style.transform = `scale(${s})`;
     fr.parentElement.style.height = Math.ceil(504 * s) + 'px'; fr.parentElement.style.width = Math.ceil(265 * s) + 'px';
     const tk = $('tkPrev');                                   // el ticket: alto según lo que tenga
     if (tk) {
         tk.onload = () => { try { const h = tk.contentDocument.body.scrollHeight; tk.style.height = h + 'px'; tk.parentElement.style.height = Math.ceil(h * s) + 'px'; } catch (e) {} };
-        tk.srcdoc = ticketHTML(ETQ.f, (x.caso && x.caso.id) || '#…', ETQ.c);
+        tk.srcdoc = ticketHTML(ETQ.f, casoV, ETQ.c);
         tk.style.transform = `scale(${s})`; tk.parentElement.style.width = Math.ceil(265 * s) + 'px';
     }
 }
@@ -2416,11 +2491,12 @@ async function seguirTarea(c, R, info) {
 }
 
 // Qué tiene que hacer la nube: caso (si falta) + etiqueta / ticket + Ecom + hecho
-function armarPasos(c, f, imp, sid, imprimir) {
-    const x = c.extra || {}, valor = numValor(f.valor);
-    const caso = (x.caso && x.caso.id) || '%%CASO%%';          // la nube pone el número cuando crea el caso
+function armarPasos(c, f, imp, sid, imprimir, casoNuevo) {
+    const x = c.extra || {}, valor = numValor(f.valor), sinCaso = !x.caso || !!casoNuevo;
+    const caso = (!sinCaso && x.caso.id) || '%%CASO%%';          // la nube pone el número cuando crea el caso
     const pasos = {};
-    if (!x.caso) {
+    if (sinCaso) {
+        if (x.caso) pasos.casoNuevo = true;                      // 🆕 otro caso aunque ya tenga uno
         // " ; " separa artículos (una coma puede ser parte del nombre): Envíos Flex los muestra uno por renglón
         const lista = t => t.split('\n').map(x => x.trim()).filter(Boolean).join(' ; ');
         const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.tel ? 'Tel: ' + f.tel : '', f.nota]
@@ -2441,7 +2517,7 @@ function armarPasos(c, f, imp, sid, imprimir) {
 async function etqAccion(imprimir, btn) {
     let { c, f } = ETQ;
     const valor = numValor(f.valor);
-    if (!(c.extra || {}).caso) {
+    if (!(c.extra || {}).caso || ETQ.casoNuevo) {
         if (!String(f.zona || '').trim()) return toast('📍 Falta la zona');
         if (!valor) return toast('💵 Falta el valor (lo pide el caso de Flex)');
     }
@@ -2452,7 +2528,7 @@ async function etqAccion(imprimir, btn) {
         try { c = await guardarEnNube({ ...c, extra: { ...(c.extra || {}), etq: Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(f[k] || '')])) } }); reemplazar(c); } catch (e) {}
     }
     if (tareaAbierta(c)) toast('Ya se está haciendo en la nube');
-    const pasos = armarPasos(c, f, ETQ.imp, ETQ.sid, imprimir);
+    const pasos = armarPasos(c, f, ETQ.imp, ETQ.sid, imprimir, ETQ.casoNuevo);
     if (!Object.keys(pasos).length) { if (btn) btn.disabled = false; return toast('Nada para hacer'); }
     cerrarSub();                                  // no hay que esperar: el avance va en el aviso de al costado
     await mandarANube(c, pasos);
@@ -2810,6 +2886,13 @@ function cambiarTab(t) {
     if (t === 'hechos' && !HECHOS_CARGADOS) refrescar(true);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => cambiarTab(b.dataset.tab));
+$('btnBuscar').onclick = () => {
+    const box = $('lbusq');
+    if (!box.hidden && !QLISTA) { box.hidden = true; return; }
+    box.hidden = false; $('qLista').focus();
+};
+$('qLista').oninput = e => { QLISTA = e.target.value; pintar(); };
+$('qCerrar').onclick = () => { QLISTA = ''; $('qLista').value = ''; $('lbusq').hidden = true; pintar(); };
 $('btnRefrescar').onclick = () => { if (!CARGANDO) refrescar(); };
 $('btnNuevo').onclick = () => { if (!clave()) return pintarClave(); abrirForm(null); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vaciarCola(); if (!document.hidden && !CARGANDO && !$('hoja').classList.contains('open')) refrescar(); });
@@ -2832,6 +2915,7 @@ if (PEND.length) pintar();
 refrescar();
 setTimeout(vaciarCola, 1500);                 // lo que quedó sin mandar a la nube (sin señal)
 cargarCatalogo().then(() => { if (F) pintarForm(); if (clave()) pintar(); });
+setTimeout(retomarBorrador, 400);
 
 // Abierta desde otra app (ej. Mensajes → "🔁 Cambiar") con ?venta=N: cambio nuevo ya buscando
 // esa venta. Se saca el parámetro de la dirección para que recargar no lo repita.

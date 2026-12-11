@@ -436,6 +436,29 @@
         .ok-chip.rep { color: var(--orange); background: rgba(255,170,68,.1); border-color: rgba(255,170,68,.5); font-weight: 700; text-align: left; }
         .etq-caso { margin: 2px 0 4px; }
         .etq-caso button.on.si { background: rgba(0,230,118,.16); color: var(--green); }
+        /* 📜 Historial de una venta */
+        .hi-sec { background: var(--surface-2); border: 1px solid var(--border-bright); border-radius: 12px; padding: 8px 10px; margin: 0 0 12px; }
+        .hi-sec h4 { font-size: 11px; color: var(--muted-2); text-transform: uppercase; letter-spacing: .6px; margin: 0 0 4px; font-weight: 700; }
+        .hi-sec.ahora { border-color: rgba(64,196,255,.5); background: rgba(64,196,255,.06); }
+        .hi-paso { display: flex; gap: 10px; position: relative; padding-bottom: 16px; }
+        .hi-paso:not(.ult)::before { content: ''; position: absolute; left: 13px; top: 30px; bottom: 2px; width: 2px; background: var(--border-bright); }
+        .hi-n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3); color: var(--text); display: flex;
+            align-items: center; justify-content: center; font-weight: 800; font-size: 13px; position: relative; }
+        .hi-paso.yo .hi-n { background: var(--yellow); color: #000; }
+        .hi-cu { flex: 1; min-width: 0; }
+        .hi-top { font-size: 14.5px; line-height: 1.3; } .hi-top .mono { font-size: 12.5px; color: var(--yellow); }
+        .hi-est { font-size: 12px; color: var(--muted-2); margin: 2px 0 4px; }
+        .hi-av { background: rgba(255,170,68,.1); border: 1px solid rgba(255,170,68,.5); color: var(--orange); border-radius: 10px; padding: 6px 9px;
+            font-size: 12.5px; font-weight: 700; margin: 6px 0; line-height: 1.35; }
+        .hi-cu .c-sec { margin-top: 6px; }
+        .hist-prev { background: rgba(64,196,255,.07); border: 1px solid rgba(64,196,255,.4); border-radius: 12px; padding: 9px 11px; margin: 0 0 12px; font-size: 13px; line-height: 1.4; }
+        .hist-prev b { color: var(--blue); } .hist-prev .ln { color: var(--muted-2); margin-top: 3px; }
+        .hist-prev button { margin-top: 7px; }
+        .hist-n { font-size: 11.5px; font-weight: 800; color: var(--blue); background: rgba(64,196,255,.1); border: 1px solid rgba(64,196,255,.4);
+            border-radius: 20px; padding: 2px 8px; white-space: nowrap; }
+        .grupo-v { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 13px; color: var(--muted-2); }
+        .grupo-v span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .grupo-v b { color: var(--text); }
+        .card.brilla { box-shadow: 0 0 0 2px var(--yellow); }
         .clave-box { max-width: 380px; margin: 60px auto; text-align: center; padding: 0 20px; }
         .clave-box p { color: var(--muted-2); font-size: 14px; margin: 10px 0 16px; line-height: 1.5; }
     </style>
@@ -932,7 +955,7 @@ function cardHTML(c) {
         `<div class="c-top" data-toggle="1">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(c.cuenta.toUpperCase())}</span>` : ''}` +
             `<span class="nick">${esc(c.nick || c.comprador || '—')}</span>` +
             (nMsg ? `<span class="msg-n" title="Tiene mensajes">💬 ${nMsg}</span>` : '') +
-            `<span class="motivo">${m.ico} ${esc(m.txt)}</span>${ecomChk(c)}${alertaActiva(c) ? '<span class="alerta-chip" title="Tuvo un error: mirá ⚠️ arriba">⚠️</span>' : ''}<span class="chev">⌄</span></div>` +
+            `<span class="motivo">${m.ico} ${esc(m.txt)}</span>${(VENTA_N.get(String(c.venta || '')) || 0) > 1 ? `<span class="hist-n" data-hist="${esc(c.id)}" title="Esta venta tuvo ${VENTA_N.get(String(c.venta))} cambios: ver el historial">📜 ${VENTA_N.get(String(c.venta))}</span>` : ''}${ecomChk(c)}${alertaActiva(c) ? '<span class="alerta-chip" title="Tuvo un error: mirá ⚠️ arriba">⚠️</span>' : ''}<span class="chev">⌄</span></div>` +
         // Cerrada: solo un renglón con las fotos de lo que hay que llevar
         `<div class="c-res" data-toggle="1">${fotos.length ? `<span class="th">${fotos.map(u => `<img loading="lazy" src="${esc(u)}" alt="">`).join('')}</span>` : ''}<span class="tx">${esc(txt)}</span></div>` +
         `<div class="c-det">` +
@@ -947,7 +970,7 @@ function cardHTML(c) {
         // Etiqueta + caso de Flex · descontar de Ecom · compartir por WhatsApp
         `<div class="c-acc c-acc2"><button data-acc="etiqueta">🏷️ ${x.caso ? 'Etiqueta ' + esc(x.caso.id) : 'Etiqueta y caso'}</button>` +
             (descPendiente(c) ? `<button data-acc="ecom">➖ Ecom</button><button data-acc="marcar" title="Ya está descontado o no hace falta (no toca Ecom)">✓ Marcar</button>` : '') +
-            `<button data-acc="wa" title="Compartir por WhatsApp">📤</button></div>` +
+            `<button data-acc="wa" title="Compartir por WhatsApp">📤</button><button data-hist="${esc(c.id)}" title="Historial de los cambios de esta venta">📜</button></div>` +
         (hecho
             ? `<div class="c-meta">✅ Hecho ${esc(cuandoTxt(c.hecho_en))} · era para el ${esc(nombreDia(c.fecha))}</div>` +
               `<div class="c-acc"><button class="volver-btn" data-acc="volver">↩ Volver a pendientes</button>${btnMsgs}</div>`
@@ -1021,24 +1044,141 @@ function resumenCorto(c) {
     return { fotos: sel.map(i => i.img).filter(Boolean).slice(0, 3), txt };
 }
 
+// ══ 📜 HISTORIAL de una venta: todos sus cambios en orden (qué compró, qué se llevó y qué se retiró en cada uno)
+// y qué tiene AHORA según los cambios hechos. Avisa si un cambio retira algo que ya no tenía (ej. el 2º cambio
+// se cargó desde la compra original y no desde lo que le quedó después del 1º).
+function cambiosDeVenta(c) {
+    const v = String((c && c.venta) || ''), e = String((c && c.envio) || '');
+    if (!v && !e) return c && c.id ? [c] : [];
+    return [...PEND, ...HECHOS].filter(o => o.estado !== 'borrado' && (v ? String(o.venta || '') === v : String(o.envio || '') === e))
+        .sort((a, b) => String(a.creado || '').localeCompare(String(b.creado || '')));
+}
+let VENTA_N = new Map();                 // venta → cuántos cambios tiene (para el 📜 de las tarjetas)
+function contarPorVenta() { VENTA_N = new Map(); [...PEND, ...HECHOS].forEach(o => { if (o.venta) VENTA_N.set(String(o.venta), (VENTA_N.get(String(o.venta)) || 0) + 1); }); }
+const itObj = (i, q) => ({ n: i.n || '', c: i.c || '', t: i.t || '', sku: i.sku || '', img: i.img || '', q: Math.max(1, +q || 1) });
+const itKey = i => i.sku ? 's' + i.sku : 'n' + normQ([i.n, i.c, i.t].join('|')).replace(/\s+/g, ' ');
+const itTxt = i => [i.n, i.c, i.t ? 'T: ' + i.t : ''].filter(Boolean).join(' ');
+const compraDe = c => (c.items || []).map(i => itObj(i, +i.qt || +i.q));
+// lo que cambia en lo que TIENE la clienta con cada cambio (el que se retira se chequea contra lo que tenía)
+function movHist(c) {
+    const its = c.items || [], sel = its.filter(i => i.sel).map(i => itObj(i, i.q)), con = ((c.con && c.con.items) || []).map(i => itObj(i, i.q));
+    if (CON_NUEVO.has(c.motivo)) {
+        const camb = its.filter(i => i.nuevo);
+        const lleva = camb.map(i => itObj({ n: i.nuevo.n || i.n, c: i.nuevo.c || i.c, t: i.nuevo.t || i.t, sku: i.nuevo.sku || '', img: i.nuevo.img || i.img }, i.q));
+        const retira = c.traer ? camb.map(i => itObj(i, i.q)) : [];
+        return { lleva, retira, chequear: retira };
+    }
+    const selVa = its.filter(i => i.sel).map(i => itObj(i, i.qv || i.q));
+    if (c.motivo === 'fallado') return c.traer ? { lleva: selVa, retira: sel, chequear: sel } : { lleva: [], retira: [], chequear: sel };
+    // le mandamos otra cosa / se confundió: le llega lo que compró y se retira lo equivocado (si no se retira, se lo queda)
+    // (lo que se le vuelve a mandar tiene que ser lo que TENÍA que tener: si hubo un cambio antes, lo nuevo, no lo de la compra)
+    if (c.motivo === 'otracosa' || c.motivo === 'confusion') return { lleva: c.traer ? [] : con, retira: [], chequear: [], debeTener: sel };
+    return { lleva: [], retira: [], chequear: [] };
+}
+function historiaVenta(cs) {
+    const tiene = new Map(), quito = new Map();        // quito: artículo → qué cambio se lo cambió (para el aviso)
+    const add = i => { const k = itKey(i), x = tiene.get(k); if (x) x.q += i.q; else tiene.set(k, { ...i }); };
+    const sacar = i => { const k = itKey(i), x = tiene.get(k); if (!x) return; x.q -= i.q; if (x.q <= 0) tiene.delete(k); };
+    const foto = () => [...tiene.values()].map(i => ({ ...i }));
+    if (cs.length) compraDe(cs[0]).forEach(add);
+    const compra = foto();
+    const pasos = cs.map(c => {
+        const m = movHist(c), av = [];
+        m.chequear.forEach(i => {
+            const x = tiene.get(itKey(i));
+            if (x && x.q >= i.q) return;
+            const q = quito.get(itKey(i));
+            av.push(`Se retira ${itTxt(i)}, pero ${q ? `con el cambio del ${ddmm(String(q.c.creado).slice(0, 10))} ya lo había cambiado por ${itTxt(q.por)}` : 'según los cambios anteriores no lo tenía'}. ¿Era otro artículo?`);
+        });
+        const reemplazos = [];               // "le mandamos otra cosa" mandando lo de la compra en vez de lo del cambio
+        (m.debeTener || []).forEach(i => {
+            if (tiene.has(itKey(i))) return;
+            const q = quito.get(itKey(i));
+            av.push(`Se le vuelve a mandar ${itTxt(i)}, pero ${q ? `con el cambio del ${ddmm(String(q.c.creado).slice(0, 10))} lo había cambiado por ${itTxt(q.por)}` : 'según los cambios anteriores no era lo que tenía'}. ¿Tenía que ser eso?`);
+            if (q) reemplazos.push([q.por, i]);
+        });
+        if (c.estado === 'hecho') {
+            m.retira.forEach((i, k) => { sacar(i); if (m.lleva[k]) quito.set(itKey(i), { c, por: m.lleva[k] }); });
+            m.lleva.forEach(add);
+            // lo que se mandó de verdad es lo que tiene ahora (aunque haya sido un error): así el cambio siguiente se compara bien
+            reemplazos.forEach(([viejo, nuevo]) => { if (tiene.has(itKey(viejo))) { sacar({ ...viejo, q: nuevo.q }); add(nuevo); quito.set(itKey(viejo), { c, por: nuevo }); } });
+        }
+        return { c, av };
+    });
+    return { compra, pasos, tiene: foto() };
+}
+const mismaLista = (a, b) => a.length === b.length && a.every(i => b.some(j => itKey(j) === itKey(i) && j.q === i.q));
+function abrirHistorial(c) {
+    const cs = cambiosDeVenta(c), H = historiaVenta(cs), desdeForm = !!F;
+    const lst = a => a.length ? a.map(i => itemHTML(i)).join('') : '<div class="ayuda">—</div>';
+    const ult = H.pasos.length - 1;
+    $('subIn').innerHTML = `<div class="sub-hd"><b>📜 Historial · ${esc(c.nick || c.comprador || '')}</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
+        `<div class="ayuda" style="margin:0 0 10px">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(String(c.cuenta).toUpperCase())}</span> ` : ''}` +
+            `Venta <span class="mono">#${esc(c.venta || '—')}</span> · ${cs.length ? `${cs.length} cambio${cs.length === 1 ? '' : 's'}` : 'todavía sin cambios'}</div>` +
+        (cs.length ? `<div class="hi-sec"><h4>🛒 Lo que compró</h4>${lst(H.compra)}</div>` : '') +
+        H.pasos.map((p, k) => {
+            const x = p.c, m = MOTIVOS[x.motivo] || MOTIVOS.otro, ex = x.extra || {}, lr = llevaRetira(x);
+            return `<div class="hi-paso${x.id === c.id && !desdeForm ? ' yo' : ''}${k === ult ? ' ult' : ''}"><div class="hi-n">${k + 1}</div><div class="hi-cu">` +
+                `<div class="hi-top"><b>${esc(ddmm(String(x.creado || x.fecha).slice(0, 10)))}</b> · ${m.ico} ${esc(m.txt)}${ex.caso ? ` · <span class="mono">Caso ${esc(ex.caso.id)}</span>` : ''}</div>` +
+                `<div class="hi-est">${x.estado === 'hecho' ? `✅ Hecho ${esc(cuandoTxt(x.hecho_en))}` : `⏳ Pendiente · para el ${esc(nombreDia(x.fecha))}`}` +
+                    `${ex.caso && ex.caso.antes ? ` · antes era el caso ${esc(ex.caso.antes)}` : ''}${casoRepetido(x) ? ' · ⚠️ caso repetido' : ''}</div>` +
+                p.av.map(a => `<div class="hi-av">⚠️ ${esc(a)}</div>`).join('') +
+                (lr.lleva.length ? `<div class="c-sec lleva"><h4>📦 Le llevamos</h4>${lr.lleva.join('')}</div>` : '') +
+                (lr.retira.length || lr.retiraTxt ? `<div class="c-sec retira"><h4>↩ Le retiramos</h4>${lr.retira.join('') || `<div class="ayuda">${esc(lr.retiraTxt)}</div>`}</div>`
+                    : `<div class="ayuda" style="margin-top:6px">↩ No se retiró nada</div>`) +
+                (x.motivo === 'confusion' && x.con ? `<div class="ayuda" style="margin-top:4px">🔀 Se cruzó con ${esc((x.con.numero ? x.con.numero + ' · ' : '') + (x.con.nick || x.con.comprador || ''))}</div>` : '') +
+                (x.nota ? `<div class="c-nota">📝 ${esc(x.nota)}</div>` : '') +
+                (desdeForm ? '' : `<button class="link-btn" data-hiir="${esc(x.id)}" style="padding:8px 0 0">Ir a la tarjeta ›</button>`) +
+                `</div></div>`;
+        }).join('') +
+        (cs.length ? `<div class="hi-sec ahora"><h4>🧮 Según los cambios hechos, ahora tiene</h4>${lst(H.tiene)}` +
+            (mismaLista(H.tiene, H.compra) ? '<div class="ayuda" style="margin-top:4px">(lo mismo que compró)</div>' : '') + `</div>` : '');
+    $('subIn').dataset.panel = 'hist';
+    $('sub').classList.add('open');
+    $('subIn').scrollTop = 0;
+    $('subIn').onclick = e => { const b = e.target.closest('[data-hiir]'); if (b) { cerrarSub(); irATarjeta(b.dataset.hiir); } };
+}
+// Abrir esa tarjeta en la lista (si está en la búsqueda, ahí; si no, en su pestaña)
+function irATarjeta(id) {
+    ABIERTAS.add(id);
+    let el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (!el) { QLISTA = ''; $('qLista').value = ''; $('lbusq').hidden = true; const t = PEND.some(x => x.id === id) ? 'pend' : 'hechos'; if (TAB !== t) cambiarTab(t); }
+    pintar();
+    el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('brilla'); setTimeout(() => el.classList.remove('brilla'), 1800); }
+}
+
 // 🔎 Buscar: usuario, nombre, nº de venta / envío / caso, artículo o nota, en pendientes Y hechos
 let QLISTA = '';
 const normQ = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function coincideQ(c, pal) {
     const x = c.extra || {}, its = c.items || [];
+    // "300" o "#300" = ese nº de caso (no cualquier venta que tenga "300" adentro)
+    if (pal.length === 1 && /^#?\d{1,4}$/.test(pal[0])) {
+        const cn = '#' + pal[0].replace('#', '').padStart(3, '0');
+        return !!x.caso && (x.caso.id === cn || x.caso.antes === cn);
+    }
     const hay = normQ([c.nick, c.comprador, c.venta, c.envio, x.caso && x.caso.id, x.caso && x.caso.antes, c.nota,
         ...its.map(i => [i.n, i.c, i.t, i.nuevo && i.nuevo.n, i.nuevo && i.nuevo.c].join(' '))].join(' '));
     return pal.every(p => hay.includes(p));
 }
 function pintar() {
+    contarPorVenta();
     pintarResumen();
     pintarAlertas();
     const el = $('lista');
     if (QLISTA.trim()) {
         const pal = normQ(QLISTA).split(/\s+/).filter(Boolean);
         const res = [...PEND, ...HECHOS].filter(c => coincideQ(c, pal));
+        // agrupado por venta: arriba de cada una, 📜 su historial (todos sus cambios, aunque no coincidan)
+        const grupos = new Map();
+        res.forEach(c => { const k = String(c.venta || c.envio || c.id); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(c); });
         el.innerHTML = `<div class="grupo-t"><b>🔎 ${res.length} resultado${res.length === 1 ? '' : 's'}</b><span>pendientes y hechos</span></div>` +
-            (res.map(cardHTML).join('') || `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`);
+            ([...grupos.values()].map(cs => {
+                const c = cs[0], n = cambiosDeVenta(c).length;
+                return `<div class="grupo-v"><span>👤 <b>${esc(c.nick || c.comprador || '—')}</b> · venta …${esc(String(c.venta || '').slice(-6))}</span>` +
+                    `<button class="btn2" data-hist="${esc(c.id)}">📜 Historial${n > 1 ? ` · ${n} cambios` : ''}</button></div>` + cs.map(cardHTML).join('');
+            }).join('') || `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`);
         return;
     }
     if (TAB === 'hechos') {
@@ -1128,6 +1268,8 @@ $('lista').addEventListener('click', async e => {
         toast(ok ? `✓ Copiado: ${cp.dataset.copiar}` : 'No se pudo copiar', null, null, 1600);
         return;
     }
+    const hb = e.target.closest('[data-hist]');               // 📜 historial de la venta
+    if (hb) { const c = buscarC(hb.dataset.hist); if (c) abrirHistorial(c); return; }
     if (e.target.closest('[data-avisos]')) return abrirAvisos();
     if (e.target.closest('[data-avisos-x]')) { try { localStorage.setItem(PUSH_OCULTO, '1'); } catch (err) {} return pintar(); }
     const card = e.target.closest('.card');
@@ -1325,8 +1467,18 @@ function secQuien() {
         `<div id="fRes">${resultadosHTML()}</div>`;
 }
 // 2 · qué pasó (tocar = pasa sola a la siguiente)
+function histPrevHTML() {
+    const cs = F && F.venta ? cambiosDeVenta(F).filter(o => o.id !== F.id) : [];
+    if (!cs.length) return '';
+    const H = historiaVenta(cs), cambia = !mismaLista(H.tiene, H.compra);
+    return `<div class="hist-prev">📜 <b>Esta venta ya tuvo ${cs.length} cambio${cs.length === 1 ? '' : 's'}</b>` +
+        cs.slice(-3).map(o => `<div class="ln">${esc(ddmm(String(o.creado || o.fecha).slice(0, 10)))} · ${(MOTIVOS[o.motivo] || MOTIVOS.otro).ico} ${esc(resumenCorto(o).txt)}` +
+            `${o.extra && o.extra.caso ? ` · caso ${esc(o.extra.caso.id)}` : ''} · ${o.estado === 'hecho' ? '✅' : '⏳'}</div>`).join('') +
+        (cambia ? `<div class="ln" style="color:var(--text)">Ojo: ahora tiene <b>${esc(H.tiene.map(i => itTxt(i) + (i.q > 1 ? ' ×' + i.q : '')).join(', ') || '—')}</b> (no lo que compró).</div>` : '') +
+        `<button class="btn2" data-histf="1">📜 Ver el historial</button></div>`;
+}
 function secQue() {
-    return `<div class="opciones">` + Object.entries(MOTIVOS).map(([k, m]) =>
+    return histPrevHTML() + `<div class="opciones">` + Object.entries(MOTIVOS).map(([k, m]) =>
         `<button class="opc${F.motivo === k ? ' on' : ''}" data-motivo="${k}"><big>${m.ico}</big><div><b>${esc(m.txt)}</b><span>${esc(m.sub)}</span></div></button>`).join('') + `</div>`;
 }
 // selector "¿Cuántas?" (si compró más de una)
@@ -1698,6 +1850,7 @@ $('form').addEventListener('click', async e => {
     const fe = t.closest('[data-fecha]'); if (fe) { F.fecha = fe.dataset.fecha; return pintarForm(); }
     const rq = t.closest('[data-recq]'); if (rq) { F.con.items.splice(+rq.dataset.recq, 1); if (!F.con.items.length) F.con = null; return pintarForm(); }
     if (t.closest('#fMsgs')) return abrirMensajes(F);
+    if (t.closest('[data-histf]')) return abrirHistorial(F);
 });
 
 $('btnAtras').onclick = () => { const n = $('fNota'); if (F && n) F.nota = n.value; pasoAtras(); };

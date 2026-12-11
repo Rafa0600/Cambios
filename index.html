@@ -459,6 +459,26 @@
         .grupo-v { display: flex; align-items: center; gap: 8px; margin: 14px 0 6px; font-size: 13px; color: var(--muted-2); }
         .grupo-v span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .grupo-v b { color: var(--text); }
         .card.brilla { box-shadow: 0 0 0 2px var(--yellow); }
+        .sub-in[data-panel="hist"] .sub-hd { position: sticky; top: -14px; z-index: 3; background: var(--surface); margin: -14px -14px 10px; padding: 12px 14px 10px;
+            border-bottom: 1px solid var(--border); }
+        .hi-paso.yo > .hi-cu { background: rgba(255,230,0,.05); border: 1px solid rgba(255,230,0,.35); border-radius: 12px; padding: 6px 9px 8px; }
+        /* 📜 Pestaña Historial: un renglón por nº de caso */
+        .hfiltro { display: flex; gap: 8px; margin: 12px 0 8px; }
+        .hfiltro input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border-bright); background: var(--surface-2);
+            color: var(--text); padding: 0 12px; font-size: 16px; font-family: inherit; }
+        .hrow { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border-bright);
+            border-radius: 14px; padding: 10px 11px; margin-bottom: 7px; color: var(--text); font-family: inherit; cursor: pointer; }
+        .hrow:active { transform: scale(.99); }
+        .hnum { flex: none; min-width: 62px; text-align: center; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 17px;
+            color: var(--yellow); background: rgba(255,230,0,.08); border: 1px solid rgba(255,230,0,.3); border-radius: 10px; padding: 6px 4px; }
+        .hrow.sin .hnum { color: var(--muted-2); background: var(--surface-2); border-color: var(--border-bright); font-size: 14px; }
+        .hcu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .hcu .hn { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14.5px; }
+        .hcu .hn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hcu .hs { font-size: 12.5px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hcu .hs.warn { color: var(--orange); font-weight: 700; white-space: normal; }
+        .hder { flex: none; text-align: right; font-size: 12px; color: var(--muted-2); line-height: 1.5; }
+        .hder b { display: block; font-size: 13px; color: var(--text); font-weight: 700; }
         .clave-box { max-width: 380px; margin: 60px auto; text-align: center; padding: 0 20px; }
         .clave-box p { color: var(--muted-2); font-size: 14px; margin: 10px 0 16px; line-height: 1.5; }
     </style>
@@ -476,6 +496,7 @@
     <div class="tabs">
         <button class="tab on" data-tab="pend">Pendientes</button>
         <button class="tab" data-tab="hechos">Hechos</button>
+        <button class="tab" data-tab="hist">📜 Historial</button>
     </div>
     <div class="lbusq" id="lbusq" hidden><input id="qLista" type="search" placeholder="Usuario, nº de venta o de caso" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="hdr-btn" id="qCerrar" title="Cerrar la búsqueda">✕</button></div>
 </header>
@@ -1108,17 +1129,20 @@ function historiaVenta(cs) {
     return { compra, pasos, tiene: foto() };
 }
 const mismaLista = (a, b) => a.length === b.length && a.every(i => b.some(j => itKey(j) === itKey(i) && j.q === i.q));
-function abrirHistorial(c) {
-    const cs = cambiosDeVenta(c), H = historiaVenta(cs), desdeForm = !!F;
+function abrirHistorial(c, op) {
+    const cs = cambiosDeVenta(c), H = historiaVenta(cs), desdeForm = !!F && !(op && op.caso !== undefined);
+    const caso = op && op.caso, esEste = x => caso ? casoDe(x) === caso : x.id === c.id;
+    const pos = cs.findIndex(esEste);
     const lst = a => a.length ? a.map(i => itemHTML(i)).join('') : '<div class="ayuda">—</div>';
     const ult = H.pasos.length - 1;
-    $('subIn').innerHTML = `<div class="sub-hd"><b>📜 Historial · ${esc(c.nick || c.comprador || '')}</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
+    $('subIn').innerHTML = `<div class="sub-hd"><b>📜 ${caso ? `Caso <span class="mono" style="color:var(--yellow)">${esc(caso)}</span>` : 'Historial'} · ${esc(c.nick || c.comprador || '')}</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
         `<div class="ayuda" style="margin:0 0 10px">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(String(c.cuenta).toUpperCase())}</span> ` : ''}` +
-            `Venta <span class="mono">#${esc(c.venta || '—')}</span> · ${cs.length ? `${cs.length} cambio${cs.length === 1 ? '' : 's'}` : 'todavía sin cambios'}</div>` +
+            `Venta <span class="mono">#${esc(c.venta || '—')}</span> · ${cs.length ? `${cs.length} cambio${cs.length === 1 ? '' : 's'}` : 'todavía sin cambios'}` +
+            (op && cs.length > 1 && pos >= 0 ? ` · <b style="color:var(--text)">este es el ${pos + 1}º</b> (resaltado)` : '') + `</div>` +
         (cs.length ? `<div class="hi-sec"><h4>🛒 Lo que compró</h4>${lst(H.compra)}</div>` : '') +
         H.pasos.map((p, k) => {
             const x = p.c, m = MOTIVOS[x.motivo] || MOTIVOS.otro, ex = x.extra || {}, lr = llevaRetira(x);
-            return `<div class="hi-paso${x.id === c.id && !desdeForm ? ' yo' : ''}${k === ult ? ' ult' : ''}"><div class="hi-n">${k + 1}</div><div class="hi-cu">` +
+            return `<div class="hi-paso${esEste(x) && !desdeForm ? ' yo' : ''}${k === ult ? ' ult' : ''}"><div class="hi-n">${k + 1}</div><div class="hi-cu">` +
                 `<div class="hi-top"><b>${esc(ddmm(String(x.creado || x.fecha).slice(0, 10)))}</b> · ${m.ico} ${esc(m.txt)}${ex.caso ? ` · <span class="mono">Caso ${esc(ex.caso.id)}</span>` : ''}</div>` +
                 `<div class="hi-est">${x.estado === 'hecho' ? `✅ Hecho ${esc(cuandoTxt(x.hecho_en))}` : `⏳ Pendiente · para el ${esc(nombreDia(x.fecha))}`}` +
                     `${ex.caso && ex.caso.antes ? ` · antes era el caso ${esc(ex.caso.antes)}` : ''}${casoRepetido(x) ? ' · ⚠️ caso repetido' : ''}</div>` +
@@ -1136,8 +1160,50 @@ function abrirHistorial(c) {
     $('subIn').dataset.panel = 'hist';
     $('sub').classList.add('open');
     $('subIn').scrollTop = 0;
+    if (caso && pos > 0) { const y = $('subIn').querySelector('.hi-paso.yo'), hd = $('subIn').querySelector('.sub-hd'); if (y) $('subIn').scrollTop = Math.max(0, y.getBoundingClientRect().top - $('subIn').getBoundingClientRect().top + $('subIn').scrollTop - (hd ? hd.offsetHeight : 50) - 10); }   // directo al cambio de ese caso
     $('subIn').onclick = e => { const b = e.target.closest('[data-hiir]'); if (b) { cerrarSub(); irATarjeta(b.dataset.hiir); } };
 }
+// ══ 📜 Pestaña Historial: un renglón por nº de caso (#312, #305, #303…), el más nuevo arriba; tocar = el detalle
+let QHIST = '';
+const numCaso = id => +String(id || '').replace(/\D/g, '') || 0;
+const casoDe = c => (c.extra && c.extra.caso && c.extra.caso.id) || '';
+function histFilasHTML() {
+    const todos = [...PEND, ...HECHOS].filter(c => c.estado !== 'borrado');
+    // ⚠️ de cada cambio: se arma la historia de cada venta una sola vez
+    const vistas = new Set(), avisos = new Map();
+    todos.forEach(c => {
+        const k = String(c.venta || c.envio || c.id); if (vistas.has(k)) return; vistas.add(k);
+        historiaVenta(cambiosDeVenta(c)).pasos.forEach(p => { if (p.av.length) avisos.set(p.c.id, p.av); });
+    });
+    const porCaso = new Map(), sin = [];
+    todos.forEach(c => { const id = casoDe(c); if (!id) return sin.push(c); if (!porCaso.has(id)) porCaso.set(id, []); porCaso.get(id).push(c); });
+    const porCreado = (a, b) => String(a.creado || '').localeCompare(String(b.creado || ''));
+    let filas = [...porCaso].map(([id, cs]) => ({ id, cs: cs.sort(porCreado) })).sort((a, b) => numCaso(b.id) - numCaso(a.id));
+    let sinF = sin.sort((a, b) => porCreado(b, a)).map(c => ({ id: '', cs: [c] }));
+    const q = normQ(QHIST.trim()).replace(/^#/, '');
+    if (q) {
+        const ok = f => /^\d+$/.test(q) ? String(numCaso(f.id)).includes(q) || f.cs.some(c => String(c.venta || '').includes(q) && q.length > 4)
+            : f.cs.some(c => coincideQ(c, q.split(/\s+/)));
+        filas = filas.filter(ok); sinF = sinF.filter(ok);
+    }
+    const fila = f => {
+        const c = f.cs[f.cs.length - 1], m = MOTIVOS[c.motivo] || MOTIVOS.otro, av = f.cs.some(x => avisos.has(x.id));
+        const hecho = f.cs.every(x => x.estado === 'hecho');
+        const sub = f.cs.length > 1
+            ? `<span class="hs warn">⚠️ ${f.cs.length} cambios con el mismo número</span><span class="hs">${m.ico} ${esc(resumenCorto(c).txt || m.txt)}</span>`
+            : `<span class="hs">${m.ico} ${esc(resumenCorto(c).txt || m.txt)}</span>`;
+        return `<button class="hrow${f.id ? '' : ' sin'}" data-hrow="${esc(c.id)}" data-hcaso="${esc(f.id)}">` +
+            `<span class="hnum">${f.id ? esc(f.id) : 'sin nº'}</span>` +
+            `<span class="hcu"><span class="hn">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(String(c.cuenta).toUpperCase())}</span>` : ''}<b>${esc(c.nick || c.comprador || '—')}</b></span>` +
+                sub + (av && f.cs.length === 1 ? `<span class="hs warn">⚠️ Revisar: ¿se eligió bien el artículo?</span>` : '') + `</span>` +
+            `<span class="hder"><b>${esc(ddmm(String(c.creado || c.fecha).slice(0, 10)))}</b>${hecho ? '✅ hecho' : '⏳ pendiente'}</span></button>`;
+    };
+    if (!filas.length && !sinF.length) return `<div class="vacio"><big>📜</big>${q ? `No hay casos con "${esc(QHIST.trim())}".` : 'Todavía no hay cambios.'}</div>`;
+    return filas.map(fila).join('') +
+        (sinF.length ? `<div class="grupo-t"><b>Sin número de caso</b><span>todavía sin etiqueta</span><i>${sinF.length}</i></div>` + sinF.map(fila).join('') : '') +
+        (HECHOS.length >= 150 ? '<div class="ayuda" style="text-align:center;margin:10px 0">Se muestran los últimos 150 hechos.</div>' : '');
+}
+
 // Abrir esa tarjeta en la lista (si está en la búsqueda, ahí; si no, en su pestaña)
 function irATarjeta(id) {
     ABIERTAS.add(id);
@@ -1179,6 +1245,12 @@ function pintar() {
                 return `<div class="grupo-v"><span>👤 <b>${esc(c.nick || c.comprador || '—')}</b> · venta …${esc(String(c.venta || '').slice(-6))}</span>` +
                     `<button class="btn2" data-hist="${esc(c.id)}">📜 Historial${n > 1 ? ` · ${n} cambios` : ''}</button></div>` + cs.map(cardHTML).join('');
             }).join('') || `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`);
+        return;
+    }
+    if (TAB === 'hist') {
+        if (!HECHOS_CARGADOS && !HECHOS.length) { el.innerHTML = '<div class="cargando">Cargando el historial…</div>'; return; }
+        el.innerHTML = `<div class="hfiltro"><input id="qHist" type="search" inputmode="search" placeholder="Nº de caso o usuario (ej. 305)" value="${esc(QHIST)}" autocomplete="off"></div>` +
+            `<div id="histFilas">${histFilasHTML()}</div>`;
         return;
     }
     if (TAB === 'hechos') {
@@ -1252,6 +1324,10 @@ $('lista').addEventListener('pointerdown', e => {
     }, 550);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('lista').addEventListener(ev, () => clearTimeout(_lpVenta)));
+$('lista').addEventListener('input', e => {
+    if (e.target.id !== 'qHist') return;
+    QHIST = e.target.value; $('histFilas').innerHTML = histFilasHTML();
+});
 $('lista').addEventListener('contextmenu', e => { if (e.target.closest('[data-venta]')) e.preventDefault(); });
 $('lista').addEventListener('click', async e => {
     const vb = e.target.closest('[data-venta]');
@@ -1268,6 +1344,8 @@ $('lista').addEventListener('click', async e => {
         toast(ok ? `✓ Copiado: ${cp.dataset.copiar}` : 'No se pudo copiar', null, null, 1600);
         return;
     }
+    const hr = e.target.closest('[data-hrow]');               // 📜 renglón de la pestaña Historial → el detalle
+    if (hr) { const c = buscarC(hr.dataset.hrow); if (c) abrirHistorial(c, { caso: hr.dataset.hcaso }); return; }
     const hb = e.target.closest('[data-hist]');               // 📜 historial de la venta
     if (hb) { const c = buscarC(hb.dataset.hist); if (c) abrirHistorial(c); return; }
     if (e.target.closest('[data-avisos]')) return abrirAvisos();
@@ -3036,7 +3114,7 @@ function cambiarTab(t) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     pintar();
     cargarConteos(false);
-    if (t === 'hechos' && !HECHOS_CARGADOS) refrescar(true);
+    if ((t === 'hechos' || t === 'hist') && !HECHOS_CARGADOS) refrescar(true);
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => cambiarTab(b.dataset.tab));
 $('btnBuscar').onclick = () => {

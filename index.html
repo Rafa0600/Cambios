@@ -2374,36 +2374,55 @@ function limpiarRef(t) {
     if (m) return `${m[1]} · ${m[2]}`;                         // "P.B D Referencia: Entre…" → "P.B D · Entre…"
     return t;
 }
-// Ticket de la oficina: el nº de caso y QUÉ HAY QUE PREPARAR (72 mm = 265 px, como Imprimir)
+// Ticket de la oficina: QUÉ HAY QUE PREPARAR (72 mm = 265 px, como Imprimir). Por artículo: el nombre arriba en una franja
+// negra y abajo un renglón por variante (cantidad · color · talle). La nota del cambio va abajo de todo, grande
 function ticketHTML(f, caso, c) {
-    const auto = f.lleva === detalleTexto(c).lleva.join('\n');     // sin editar → con SKU y talle bien separados
-    const its = auto ? loQueSale(c).map(i => `<div class="it">☐ ${i.q > 1 ? `<b>${i.q} ×</b> ` : ''}${esc(i.n)}<small>${esc([i.c, i.t ? 'T: ' + i.t : ''].filter(Boolean).join(' · '))}${i.sku ? ` · SKU ${esc(i.sku)}` : ''}</small></div>`)
-        : String(f.lleva || '').split('\n').filter(x => x.trim()).map(x => `<div class="it">☐ ${esc(x)}</div>`);
+    const auto = f.lleva === detalleTexto(c).lleva.join('\n');     // sin editar → por artículo, con color y talle separados
+    const its = auto ? loQueSale(c) : [];
+    const libres = auto ? [] : String(f.lleva || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const grupos = [];
+    its.forEach(i => { const n = String(i.n || '').trim() || '—'; let g = grupos.find(x => x.n === n); if (!g) grupos.push(g = { n, its: [] }); g.its.push(i); });
+    const uds = its.reduce((a, i) => a + (+i.q || 1), 0);
     const notas = [...new Set([c.nota, f.nota].map(x => String(x || '').trim()).filter(Boolean))];
+    const impreso = new Date().toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(',', '');
     const css = `*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff}
-.t{width:265px;padding:4px 6px 10px;color:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif}
-.h{text-align:center;font-size:19px;font-weight:900;letter-spacing:.03em}
-.caso{text-align:center;border:2px solid #000;border-radius:7px;margin:6px 0;padding:3px 0 5px}
-.caso small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em}
-.caso b{font-family:Consolas,monospace;font-size:38px;font-weight:900;line-height:1}
-.l{font-size:13px;line-height:1.3;text-align:center}.l b{font-weight:800}
-.sec{border-top:1.5px dashed #000;margin-top:7px;padding-top:6px}
-.sec h4{font-size:12px;font-weight:900;letter-spacing:.06em;margin-bottom:3px}
-.it{font-size:16px;font-weight:800;line-height:1.2;margin:5px 0}.it small{display:block;font-size:12px;font-weight:600;margin-left:16px}
-.nota{border:3px solid #000;border-radius:8px;margin-top:12px;overflow:hidden}
-.nota .nt{background:#000;color:#fff;font-size:15px;font-weight:900;letter-spacing:.08em;text-align:center;padding:4px 0 5px}
-.nota p{font-size:22px;font-weight:900;line-height:1.2;padding:7px 8px 8px;text-align:center}.nota p+p{border-top:2px dashed #000}
-.pie{font-size:10.5px;text-align:center;margin-top:8px;color:#222}`;
-    const body = `<div class="t"><div class="h">↻ CAMBIO · PREPARAR</div>` +
-        `<div class="caso"><small>CASO</small><b>${esc(caso || '#…')}</b></div>` +
-        `<div class="l">Entrega: <b>${esc(f.fecha ? fechaLargaIso(f.fecha) : '')}</b></div>` +
-        `<div class="l"><b>${esc(f.nombre || '')}</b>${c.nick ? ' · ' + esc(c.nick) : ''}${c.cuenta ? ' · ' + esc(c.cuenta.toUpperCase()) : ''}</div>` +
-        (f.tel ? `<div class="l">Tel: <b>${esc(f.tel)}</b></div>` : '') +
-        `<div class="l">${esc(f.zona || '')}</div>` +
-        `<div class="sec"><h4>LLEVAR</h4>${its.join('') || '<div class="it">—</div>'}</div>` +
+.t{width:265px;padding:2px 3px 8px;color:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0 6px;border-bottom:3px solid #000}
+.top .ti{font-size:25px;font-weight:900;line-height:1;letter-spacing:.02em}.top .ti small{display:block;font-size:12px;letter-spacing:.16em;margin-top:3px}
+.top .cs{background:#000;color:#fff;border-radius:7px;padding:3px 9px 5px;text-align:center;line-height:1}
+.top .cs small{display:block;font-size:10px;font-weight:900;letter-spacing:.14em;margin-bottom:2px}
+.top .cs b{font-family:Consolas,monospace;font-size:34px;font-weight:900}
+.ent{display:flex;justify-content:space-between;gap:6px;font-size:15px;font-weight:900;padding:5px 1px;border-bottom:1.5px solid #000}
+.ent span{font-size:11px;letter-spacing:.08em;padding-top:3px}
+.cli{padding:6px 1px 8px;line-height:1.25}.cli b{display:block;font-size:16px;font-weight:900}.cli div{font-size:13px;font-weight:700}
+.cab{display:flex;font-size:10.5px;font-weight:900;letter-spacing:.08em;border-top:3px solid #000;border-bottom:2px solid #000;padding:4px 0}
+.q{flex:none;width:40px;text-align:center}.co{flex:1;min-width:0;padding-left:6px}.tl{flex:none;width:64px;text-align:center}
+.art{background:#000;color:#fff;font-size:16px;font-weight:900;line-height:1.2;padding:4px 8px 5px;border-radius:5px;margin-top:7px}
+.v{display:flex;align-items:stretch}.v+.v{border-top:2px dashed #000}
+.v .q{font-size:26px;font-weight:900;line-height:1;padding:6px 0}
+.v .co{font-size:17px;font-weight:900;text-transform:uppercase;line-height:1.15;display:flex;align-items:center;padding-top:4px;padding-bottom:4px}
+.v .tl{font-size:24px;font-weight:900;line-height:1;border-left:2px solid #000;display:flex;align-items:center;justify-content:center}
+.fin{border-bottom:2px solid #000;margin-top:1px}
+.lib{font-size:16px;font-weight:800;line-height:1.2;padding:7px 2px;border-bottom:2px dashed #000}
+.tot{text-align:right;font-size:13px;font-weight:900;padding:5px 2px 0;letter-spacing:.04em}
+.nota{border:4px double #000;border-radius:8px;margin-top:12px;padding:7px 8px 9px;text-align:center}
+.nota .nt{display:inline-block;background:#000;color:#fff;font-size:14px;font-weight:900;letter-spacing:.12em;padding:3px 12px 4px;border-radius:5px;margin-bottom:6px}
+.nota p{font-size:22px;font-weight:900;line-height:1.2}.nota p+p{margin-top:6px;border-top:2px dashed #000;padding-top:6px}
+.pie{font-size:11px;font-weight:600;text-align:center;margin-top:10px}`;
+    const lista = grupos.length
+        ? `<div class="cab"><span class="q">CANT</span><span class="co">COLOR</span><span class="tl">TALLE</span></div>` +
+          grupos.map(g => `<div class="art">${esc(g.n)}</div>` + g.its.map(i => `<div class="v"><span class="q">${+i.q || 1}</span>` +
+              `<span class="co">${esc(i.c || '—')}</span><span class="tl">${esc(i.t || '—')}</span></div>`).join('')).join('') +
+          `<div class="fin"></div><div class="tot">TOTAL: ${uds} ${uds === 1 ? 'UNIDAD' : 'UNIDADES'}</div>`
+        : `<div class="cab"><span class="co" style="padding-left:2px">LLEVAR</span></div>` +
+          (libres.map(x => `<div class="lib">☐ ${esc(x)}</div>`).join('') || '<div class="lib">—</div>');
+    const body = `<div class="t"><div class="top"><div class="ti">↻ CAMBIO<small>PREPARAR</small></div><div class="cs"><small>CASO</small><b>${esc(caso || '#…')}</b></div></div>` +
+        `<div class="ent"><span>ENTREGA</span>${esc(f.fecha ? fechaLargaIso(f.fecha) : '')}</div>` +
+        `<div class="cli"><b>${esc(f.nombre || '—')}</b><div>${esc(c.nick || '')}${c.cuenta ? ' · ' + esc(c.cuenta.toUpperCase()) : ''}</div>` +
+        (f.tel ? `<div>Tel: ${esc(f.tel)}</div>` : '') + `<div>${esc(f.zona || '')}</div></div>` + lista +
         // la nota del cambio (la del formulario) + la de la etiqueta: abajo y GRANDE, para que la vean al preparar
-        (notas.length ? `<div class="nota"><div class="nt">ATENCIÓN AL PREPARAR</div>${notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '') +
-        `<div class="pie">Venta #${esc(c.venta || '')} · ${esc(new Date().toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div></div>`;
+        (notas.length ? `<div class="nota"><div class="nt">OJO AL PREPARAR</div>${notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '') +
+        `<div class="pie">Venta #${esc(c.venta || '')} · impreso ${esc(impreso)}</div></div>`;
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
 }
 

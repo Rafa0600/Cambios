@@ -2379,6 +2379,7 @@ function ticketHTML(f, caso, c) {
     const auto = f.lleva === detalleTexto(c).lleva.join('\n');     // sin editar → con SKU y talle bien separados
     const its = auto ? loQueSale(c).map(i => `<div class="it">☐ ${i.q > 1 ? `<b>${i.q} ×</b> ` : ''}${esc(i.n)}<small>${esc([i.c, i.t ? 'T: ' + i.t : ''].filter(Boolean).join(' · '))}${i.sku ? ` · SKU ${esc(i.sku)}` : ''}</small></div>`)
         : String(f.lleva || '').split('\n').filter(x => x.trim()).map(x => `<div class="it">☐ ${esc(x)}</div>`);
+    const notas = [...new Set([c.nota, f.nota].map(x => String(x || '').trim()).filter(Boolean))];
     const css = `*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff}
 .t{width:265px;padding:4px 6px 10px;color:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif}
 .h{text-align:center;font-size:19px;font-weight:900;letter-spacing:.03em}
@@ -2389,7 +2390,9 @@ function ticketHTML(f, caso, c) {
 .sec{border-top:1.5px dashed #000;margin-top:7px;padding-top:6px}
 .sec h4{font-size:12px;font-weight:900;letter-spacing:.06em;margin-bottom:3px}
 .it{font-size:16px;font-weight:800;line-height:1.2;margin:5px 0}.it small{display:block;font-size:12px;font-weight:600;margin-left:16px}
-.nota{font-size:13px;font-weight:700;border:1.5px dashed #000;border-radius:5px;padding:4px 6px;margin-top:7px}
+.nota{border:3px solid #000;border-radius:8px;margin-top:12px;overflow:hidden}
+.nota .nt{background:#000;color:#fff;font-size:15px;font-weight:900;letter-spacing:.08em;text-align:center;padding:4px 0 5px}
+.nota p{font-size:22px;font-weight:900;line-height:1.2;padding:7px 8px 8px;text-align:center}.nota p+p{border-top:2px dashed #000}
 .pie{font-size:10.5px;text-align:center;margin-top:8px;color:#222}`;
     const body = `<div class="t"><div class="h">↻ CAMBIO · PREPARAR</div>` +
         `<div class="caso"><small>CASO</small><b>${esc(caso || '#…')}</b></div>` +
@@ -2398,7 +2401,8 @@ function ticketHTML(f, caso, c) {
         (f.tel ? `<div class="l">Tel: <b>${esc(f.tel)}</b></div>` : '') +
         `<div class="l">${esc(f.zona || '')}</div>` +
         `<div class="sec"><h4>LLEVAR</h4>${its.join('') || '<div class="it">—</div>'}</div>` +
-        (f.nota ? `<div class="nota">${esc(f.nota)}</div>` : '') +
+        // la nota del cambio (la del formulario) + la de la etiqueta: abajo y GRANDE, para que la vean al preparar
+        (notas.length ? `<div class="nota"><div class="nt">ATENCIÓN AL PREPARAR</div>${notas.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : '') +
         `<div class="pie">Venta #${esc(c.venta || '')} · ${esc(new Date().toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div></div>`;
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
 }

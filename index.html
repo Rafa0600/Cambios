@@ -541,10 +541,13 @@ const MOTIVOS = {
     otracosa:  { ico: '📦', txt: 'Le mandamos otra cosa', sub: 'Se le manda de nuevo lo que compró' },
     fallado:   { ico: '⚠️', txt: 'Fallado', sub: 'Se le manda uno nuevo y se retira el fallado' },
     confusion: { ico: '🔀', txt: 'Se confundió', sub: 'Le llegó el paquete de otro comprador' },
-    otro:      { ico: '📝', txt: 'Otro', sub: 'Faltante u otra cosa (con nota)' },
+    faltante:  { ico: '➕', txt: 'Faltante', sub: 'Le faltó algo: se lo mandamos (es una ENTREGA, no se retira nada)' },
+    otro:      { ico: '📝', txt: 'Otro', sub: 'Otra cosa (con nota)' },
 };
 const CON_NUEVO = new Set(['cambio', 'articulo']);              // se elige un artículo/variante NUEVO
-const MANDAR_SUYO = new Set(['otracosa', 'fallado', 'confusion']); // se le manda de nuevo lo que compró
+const MANDAR_SUYO = new Set(['otracosa', 'fallado', 'confusion', 'faltante']); // se le manda de nuevo lo que compró
+// ENTREGA (no cambio): un faltante, o cuando no se retira nada → la etiqueta, el ticket y el caso de Flex dicen ENTREGA
+const esEntrega = c => !!c && (c.motivo === 'faltante' || !c.traer);
 
 // ── Ayudas ────────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -1060,6 +1063,7 @@ function resumenCorto(c) {
         (c.con && c.con.numero ? ` · se cruzó con ${c.con.numero}` : '');
     else if (c.motivo === 'otracosa') txt = `Mandarle de nuevo ${sel.length ? sel.map(i => [i.n, i.c, i.t].filter(Boolean).join(' ')).slice(0, 2).join(', ') : 'lo que compró'}` +
         (c.con && c.con.items && c.con.items.length ? ` · le llegó ${c.con.items.map(i => [i.c, i.t].filter(Boolean).join(' ')).join(', ')}` : '');
+    else if (c.motivo === 'faltante') txt = `Faltó: ${sel.length ? sel.map(i => [i.n, i.c, i.t].filter(Boolean).join(' ')).slice(0, 2).join(', ') : 'ver detalle'}`;
     else if (c.motivo === 'fallado') txt = `Fallado: ${sel.length ? sel.map(i => [i.n, i.c, i.t].filter(Boolean).join(' ')).slice(0, 2).join(', ') : 'ver detalle'}`;
     else txt = c.nota || sel.map(i => i.n).join(', ') || 'Ver detalle';
     return { fotos: sel.map(i => i.img).filter(Boolean).slice(0, 3), txt };
@@ -1441,7 +1445,7 @@ const proxHabilDefault = () => proxHabil(hoyAR());       // si cargo hoy, va par
 //   ¿De quién? → ¿Qué pasó? → ¿Cuál quiere cambiar? → ¿Por cuál? (grilla en la pantalla) → ¿Qué día? → Revisá y guardá
 const PASO_TIT = { quien: '¿De quién es el cambio?', que: '¿Qué pasó?', cual: '¿Cuál quiere cambiar?', rec: '¿Qué le llegó por error?',
     conq: '¿Con quién se cruzó?', cuando: '¿Qué día? ¿Se retira?', fin: 'Revisá y guardá' };
-const ARTS_TIT = { otracosa: '¿Qué hay que mandarle? (lo que compró)', fallado: '¿Qué vino fallado?', confusion: '¿Qué hay que mandarle?',
+const ARTS_TIT = { otracosa: '¿Qué hay que mandarle? (lo que compró)', fallado: '¿Qué vino fallado?', confusion: '¿Qué hay que mandarle?', faltante: '¿Qué le faltó?',
     otro: '¿De qué artículo se trata? (opcional)' };
 const marcadoCambia = it => !!(it.cambia || it.nuevo);
 // los artículos que cambia (con uno solo, es ese)
@@ -1591,7 +1595,7 @@ function secArts() {
     let h = '';
     if (its.length > 1) {
         const n = its.filter(i => i.sel).length, todos = n === its.length;
-        const que = { fallado: 'los que vinieron fallados', otracosa: 'los que hay que mandarle', confusion: 'los que hay que mandarle', otro: 'los que son' }[F.motivo] || 'los que son';
+        const que = { fallado: 'los que vinieron fallados', otracosa: 'los que hay que mandarle', confusion: 'los que hay que mandarle', faltante: 'lo que le faltó', otro: 'los que son' }[F.motivo] || 'los que son';
         h += `<div class="todos-fila"><span>Compró ${its.length} artículos: tocá ${que}${n ? ` · <b style="color:var(--green)">${n} marcado${n === 1 ? '' : 's'}</b>` : ''}</span>` +
             `<button class="btn2${todos ? '' : ' amarillo'}" data-todos="${todos ? 0 : 1}">${todos ? 'Ninguno' : '✓ Todos'}</button></div>`;
     }
@@ -1647,8 +1651,9 @@ function secCuando() {
         dias.map(d => `<button class="dia${d === F.fecha ? ' on' : ''}" data-fecha="${d}"><small>${esc(relDia(d) || DIAS[diaSem(d)].slice(0, 3))}</small><b>${esc(ddmm(d))}</b></button>`).join('') +
         `<label class="dia${otroDia ? ' on' : ''}" style="position:relative"><small>${otroDia ? esc(DIAS[diaSem(F.fecha)].slice(0, 3)) : 'otro'}</small><b>${otroDia ? esc(ddmm(F.fecha)) : '📅'}</b><input type="date" id="fFechaOtra" value="${esc(F.fecha)}"></label>` +
         `</div></div>` +
+        (F.motivo === 'faltante' ? `<div class="paso"><div class="paso-t">🚚 Es una ENTREGA: no se retira nada</div></div>` :
         `<div class="paso"><div class="paso-t">↩ ${esc(retTxt[F.motivo] || 'Retirar')}</div>` +
-        `<div class="toggle"><button class="${F.traer ? 'on si' : ''}" data-traer="1">↩ Sí, retirar</button><button class="${!F.traer ? 'on' : ''}" data-traer="0">No retirar</button></div></div>` +
+        `<div class="toggle"><button class="${F.traer ? 'on si' : ''}" data-traer="1">↩ Sí, retirar</button><button class="${!F.traer ? 'on' : ''}" data-traer="0">No retirar</button></div></div>`) +
         `<div class="paso"><div class="paso-t">📝 Nota (opcional)</div>` +
         `<textarea class="nota" id="fNota" placeholder="Ej: le escribí por mensaje · pasar después de las 14 · el otro paquete es el #12">${esc(F.nota || '')}</textarea></div>`;
 }
@@ -1680,7 +1685,7 @@ function pintarBotonGuardar() {
             : p === 'que' ? 'Elegí qué pasó'
             : p === 'cual' ? 'Tocá el que cambia'
             : /^por:/.test(p) ? (F.motivo === 'articulo' ? 'Elegí el artículo nuevo' : 'Tocá el talle/color nuevo')
-            : F.motivo === 'fallado' ? 'Marcá cuál vino fallado' : 'Marcá qué mandarle';
+            : F.motivo === 'fallado' ? 'Marcá cuál vino fallado' : F.motivo === 'faltante' ? 'Marcá qué le faltó' : 'Marcá qué mandarle';
         return;
     }
     const listo = F.venta && F.motivo && pasoArticulosListo();
@@ -1898,6 +1903,8 @@ $('form').addEventListener('click', async e => {
         if (F.motivo !== mo.dataset.motivo) {                 // otro motivo: "con" (con quién / qué le llegó) y el nuevo elegido eran del anterior
             F.con = null; (F.items || []).forEach(i => { i.nuevo = null; i.cambia = false; });
         }
+        if (mo.dataset.motivo === 'faltante') F.traer = false;              // faltante = entrega: no se retira nada
+        else if (F.motivo === 'faltante') F.traer = true;
         F.motivo = mo.dataset.motivo;
         // NO se marca nada solo: con varios artículos se tocan los que son. Uno solo ya es ese (y va directo a "¿Por cuál?")
         PICK = null;
@@ -2339,7 +2346,7 @@ function etiquetaHTML(f, caso, c) {
 .geo .qr b{font-size:${mm(3.1)};font-weight:900;margin-top:${mm(1.3)};letter-spacing:.01em;white-space:nowrap;line-height:1}`;
     const info = [f.ref ? esc(f.ref) : '', f.cp ? `<b>CP:</b> ${esc(f.cp)}` : ''].filter(Boolean).join(' · ') +
         (f.tel ? `<br><b>Tel:</b> ${esc(f.tel)}` : '');
-    const body = `<div class="e"><div class="troq"><div class="tipo">↻ CAMBIO ↻</div>${fl ? `<div class="tf">${esc(fl)}</div>` : ''}</div>` +
+    const body = `<div class="e"><div class="troq"><div class="tipo">${esEntrega(c) ? 'ENTREGA' : '↻ CAMBIO ↻'}</div>${fl ? `<div class="tf">${esc(fl)}</div>` : ''}</div>` +
         (fl ? `<div class="f2">${esc(fl)}</div>` : '') +
         `<div class="nom"><span>Destinatario</span>${esc(f.nombre || '—')}</div>` +
         `<div class="reg">${esc(regionShow || '—')}</div>` + (barrio ? `<div class="bar">${esc(barrio)}</div>` : '') +
@@ -2416,8 +2423,8 @@ function ticketHTML(f, caso, c) {
           `<div class="fin"></div><div class="tot">TOTAL: ${uds} ${uds === 1 ? 'UNIDAD' : 'UNIDADES'}</div>`
         : `<div class="cab"><span class="co" style="padding-left:2px">LLEVAR</span></div>` +
           (libres.map(x => `<div class="lib">☐ ${esc(x)}</div>`).join('') || '<div class="lib">—</div>');
-    const body = `<div class="t"><div class="top"><div class="ti">↻ CAMBIO<small>PREPARAR</small></div><div class="cs"><small>CASO</small><b>${esc(caso || '#…')}</b></div></div>` +
-        `<div class="ent"><span>ENTREGA</span>${esc(f.fecha ? fechaLargaIso(f.fecha) : '')}</div>` +
+    const body = `<div class="t"><div class="top"><div class="ti">${esEntrega(c) ? 'ENTREGA' : '↻ CAMBIO'}<small>PREPARAR</small></div><div class="cs"><small>CASO</small><b>${esc(caso || '#…')}</b></div></div>` +
+        `<div class="ent"><span>${esEntrega(c) ? 'DÍA' : 'ENTREGA'}</span>${esc(f.fecha ? fechaLargaIso(f.fecha) : '')}</div>` +
         `<div class="cli"><b>${esc(f.nombre || '—')}</b><div>${esc(c.nick || '')}${c.cuenta ? ' · ' + esc(c.cuenta.toUpperCase()) : ''}</div>` +
         (f.tel ? `<div>Tel: ${esc(f.tel)}</div>` : '') + `<div>${esc(f.zona || '')}</div></div>` + lista +
         // la nota del cambio (la del formulario) + la de la etiqueta: abajo y GRANDE, para que la vean al preparar
@@ -2462,7 +2469,7 @@ function pintarEtiqueta() {
         // arriba y fijo: el botón y qué hace
         `<div class="etq-top"><button class="guardar" id="etqImprimir">${textoBotonEtq()}</button>` +
             `<div class="etq-imp" id="etqOpc">${opcionesHTML()}</div>` +
-            `<div class="ayuda" id="etqEstado" style="text-align:center;margin:6px 0 0">${caso ? casoElegirHTML() : `Se crea el caso en Flex (Cambio, vence el ${esc(dmyIso(f.fecha))}).`}</div></div>` +
+            `<div class="ayuda" id="etqEstado" style="text-align:center;margin:6px 0 0">${caso ? casoElegirHTML() : `Se crea el caso en Flex (${esEntrega(c) ? 'Entrega' : 'Cambio'}, vence el ${esc(dmyIso(f.fecha))}).`}</div></div>` +
         (ETQ.tapada ? `<div class="chat-aviso" style="margin-top:10px">Mercado Libre ya no muestra la dirección de esta venta: completala a mano.</div>` : '') +
         `<div class="etq-form">` +
         // lo que más se escribe
@@ -2796,12 +2803,13 @@ function armarPasos(c, f, imp, sid, imprimir, casoNuevo) {
         const notas = [f.lleva ? 'Llevar: ' + lista(f.lleva) : '', c.traer && f.retira ? 'Retirar: ' + lista(f.retira) : '', f.tel ? 'Tel: ' + f.tel : '', f.nota]
             .filter(Boolean).join(' · ').slice(0, 450);
         pasos.caso = { shippingId: sid || ('MAN-' + Date.now()), orderId: c.venta || '', comprador: c.nick || f.nombre,
-            zona: String(f.zona || '').trim(), cuenta: c.cuenta || '', tipo: 'cambio', valor: String(valor), fechaEstimada: dmyIso(f.fecha),
+            zona: String(f.zona || '').trim(), cuenta: c.cuenta || '', tipo: esEntrega(c) ? 'entrega' : 'cambio', valor: String(valor), fechaEstimada: dmyIso(f.fecha),
             notas, direccion: [f.calle, f.ref, f.zona].filter(Boolean).join(' · '), chofer: '' };
     }
     if (imprimir) {
-        if (imp.grande) pasos.grande = { html: etiquetaHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (etiqueta)` };
-        if (imp.oficina) pasos.oficina = { html: ticketHTML(f, caso, c), title: `Cambio ${c.nick || f.nombre} ${caso} (ticket)` };
+        const tit = esEntrega(c) ? 'Entrega' : 'Cambio';
+        if (imp.grande) pasos.grande = { html: etiquetaHTML(f, caso, c), title: `${tit} ${c.nick || f.nombre} ${caso} (etiqueta)` };
+        if (imp.oficina) pasos.oficina = { html: ticketHTML(f, caso, c), title: `${tit} ${c.nick || f.nombre} ${caso} (ticket)` };
         const pe = imp.ecom ? pendientesEcom(c) : [];
         if (pe.length) { pasos.ecom = pe.map(i => ({ sku: i.sku, q: i.q })); pasos.motivo = motivoEcom(c); }
         if (imp.hecho && c.estado !== 'hecho') pasos.hecho = true;

@@ -377,6 +377,7 @@
         .etq-dnd { font-size: 10.5px; color: var(--muted); margin-left: 4px; }
         .rec-fila { display: flex; align-items: center; gap: 6px; } .rec-fila .it { flex: 1; margin: 0 0 5px; }
         .etq-imp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+        .etq-imp .btn2:last-child:nth-child(odd) { grid-column: span 2; }
         .etq-imp .btn2 { height: 44px; font-size: 13.5px; padding: 0 8px; text-align: left; }
         .etq-imp .op-off { opacity: .55; color: var(--green); border-style: dashed; }
         .etq-prevs { display: flex; flex-direction: column; align-items: center; }
@@ -429,7 +430,58 @@
         .hoja-bd, .sub-in { overscroll-behavior: contain; }
         html:has(.hoja.open), html:has(.sub.open), body:has(.hoja.open), body:has(.sub.open) { overscroll-behavior-y: none; }
         /* 🔎 buscar en la lista (pendientes y hechos) */
-        .lbusq { display: flex; gap: 6px; max-width: 680px; margin: 8px auto 2px; }
+        .lbusq { display: flex; gap: 6px; max-width: 680px; margin: 10px auto 10px; }
+        .lbusq .hdr-btn[hidden] { display: none; }
+        /* ── Lista única por nº de caso (19-12-2026) ── */
+        .fila { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 7px; overflow: hidden; }
+        .fila.abierta { border-color: var(--border-bright); }
+        .fila.brilla { box-shadow: 0 0 0 2px var(--yellow); }
+        .f-top { display: flex; align-items: center; gap: 10px; padding: 9px 10px; cursor: pointer; }
+        .f-num { flex: none; width: 58px; text-align: center; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 16px;
+            color: var(--yellow); background: rgba(255,230,0,.07); border: 1px solid rgba(255,230,0,.22); border-radius: 10px; padding: 7px 0; }
+        .f-num.sin { color: var(--muted-2); background: var(--surface-2); border-color: var(--border-bright); font-size: 11px; line-height: 1.2; padding: 6px 0; }
+        .f-num.imp { color: var(--orange); background: rgba(255,170,68,.08); border-color: rgba(255,170,68,.45); }
+        .f-cu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .f-n { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; min-width: 0; }
+        .f-n b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .f-n .cta { flex: none; font-size: 9px; padding: 2px 5px; }
+        .f-n .chip { flex: none; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 1px 5px; }
+        .f-n .chip.ent { color: var(--blue); background: rgba(64,196,255,.12); }
+        .f-n .chip.warn { color: var(--orange); background: rgba(255,170,68,.12); }
+        .f-n .chip.msg { color: var(--text); background: var(--surface-3); }
+        .f-l { font-size: 12.5px; color: var(--muted-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .f-l > i { font-style: normal; font-weight: 700; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; margin-right: 4px; }
+        .f-l > i.ll { color: var(--green); } .f-l > i.tr { color: var(--orange); }
+        .f-l em { font-style: normal; color: var(--text); font-weight: 600; }
+        .f-dia { flex: none; text-align: center; min-width: 50px; line-height: 1.15; color: var(--muted-2); }
+        .f-dia small { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+        .f-dia b { font-size: 13.5px; font-weight: 700; color: var(--muted-2); }
+        .f-dia.hoy small, .f-dia.hoy b { color: var(--yellow); }
+        .f-dia.prox b { color: var(--text); } .f-dia.prox small { color: var(--blue); }
+        .f-det { padding: 0 12px 12px; border-top: 1px solid var(--border); }
+        .f-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .f-cols.uno { grid-template-columns: 1fr; }
+        .f-cols .c-sec { min-width: 0; }
+        .mi { display: flex; align-items: center; gap: 7px; background: var(--surface-2); border-radius: 9px; padding: 4px; margin-bottom: 4px; min-width: 0; }
+        .mi img, .mi .sinf { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #fff; flex: none; }
+        .mi .sinf { background: var(--surface-3); display: grid; place-items: center; font-size: 14px; }
+        .mi-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .mi-t b { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mi-t small { font-size: 10.5px; color: var(--muted-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mi > i { font-style: normal; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 12px; color: var(--muted-2); padding-right: 3px; }
+        .fila:not(.abierta) .f-det { display: none; }
+        .f-acc { display: flex; gap: 6px; margin-top: 12px; }
+        .f-acc button { flex: 1; height: 46px; border-radius: 12px; border: 1px solid var(--border-bright); background: var(--surface-2);
+            color: var(--text); font-size: 13.5px; font-weight: 700; padding: 0 4px; white-space: nowrap; }
+        .f-acc button[data-acc="etiqueta"] { flex: 1.35; }
+        .f-acc button.pri { background: var(--yellow); color: #111; border-color: var(--yellow); }
+        .f-acc button.mas { flex: none; width: 46px; font-size: 18px; }
+        .f-mas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+        .f-mas button { flex: 1; min-width: 46%; height: 40px; border-radius: 11px; border: 1px solid var(--border-bright); background: var(--surface);
+            color: var(--text); font-size: 13px; font-weight: 600; }
+        .f-mas button.rojo { color: var(--red); }
+        .fila:not(.mas-on) .f-mas { display: none; }
+        .f-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
         .lbusq[hidden] { display: none; }
         .lbusq input { flex: 1; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--border-bright); background: var(--surface-2);
             color: var(--text); padding: 0 12px; font-size: 15px; }
@@ -489,16 +541,9 @@
         <h1>🔁 <span>Cambios</span></h1>
         <button class="hdr-btn" id="btnAlertas" title="Errores y avisos" hidden>⚠️<i id="alertasN"></i></button>
         <button class="hdr-btn" id="btnAvisos" title="Avisos al celular">🔕</button>
-        <button class="hdr-btn" id="btnBuscar" title="Buscar un cambio">🔎</button>
         <button class="hdr-btn" id="btnRefrescar" title="Actualizar">⟳</button>
     </div>
-    <div class="resumen" id="resumen"></div>
-    <div class="tabs">
-        <button class="tab on" data-tab="pend">Pendientes</button>
-        <button class="tab" data-tab="hechos">Hechos</button>
-        <button class="tab" data-tab="hist">📜 Historial</button>
-    </div>
-    <div class="lbusq" id="lbusq" hidden><input id="qLista" type="search" placeholder="Usuario, nº de venta o de caso" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="hdr-btn" id="qCerrar" title="Cerrar la búsqueda">✕</button></div>
+    <div class="lbusq" id="lbusq"><input id="qLista" type="search" placeholder="🔎 Nº de caso, usuario o artículo" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="hdr-btn" id="qCerrar" title="Borrar la búsqueda" hidden>✕</button></div>
 </header>
 <main id="lista"><div class="cargando">Cargando…</div></main>
 <button class="fab" id="btnNuevo">＋ Nuevo cambio</button>
@@ -862,7 +907,7 @@ function itemsHistorial(items) {
 // ══════════════════════════════════════════════════════════════════════════
 //  LISTA
 // ══════════════════════════════════════════════════════════════════════════
-let PEND = [], HECHOS = [], TAB = 'pend', CARGANDO = false, HECHOS_CARGADOS = false;
+let PEND = [], HECHOS = [], CARGANDO = false, HECHOS_CARGADOS = false;
 const ABIERTAS = new Set();      // tarjetas desplegadas (todas arrancan cerradas)
 const parseJ = (s, d) => { if (s && typeof s === 'object') return s; try { return s ? JSON.parse(s) : d; } catch (e) { return d; } };
 function normCambio(c) { return { ...c, traer: !!(+c.traer), items: parseJ(c.items, []), con: parseJ(c.con, null), extra: parseJ(c.extra, {}) || {} }; }
@@ -888,16 +933,6 @@ async function refrescar(conHechos) {
     cargarConteos(true);         // ¿llegaron mensajes nuevos en alguna venta?
 }
 
-function pintarResumen() {
-    const h = hoyAR();
-    const atr = PEND.filter(c => c.fecha < h).length, hoy = PEND.filter(c => c.fecha === h).length;
-    const prox = PEND.length - atr - hoy;
-    $('resumen').innerHTML =
-        (atr ? `<div class="res-box atr"><b>${atr}</b><span>atrasados</span></div>` : '') +
-        `<div class="res-box hoy"><b>${hoy}</b><span>para hoy</span></div>` +
-        `<div class="res-box prox"><b>${prox}</b><span>próximos</span></div>` +
-        `<div class="res-box"><b>${PEND.length}</b><span>pendientes</span></div>`;
-}
 
 function itemHTML(f, extra, pie) {
     const foto = f.img ? `<img loading="lazy" src="${esc(f.img)}" alt="">` : '<div class="sinf">👕</div>';
@@ -1209,13 +1244,12 @@ function histFilasHTML() {
         (HECHOS.length >= 150 ? '<div class="ayuda" style="text-align:center;margin:10px 0">Se muestran los últimos 150 hechos.</div>' : '');
 }
 
-// Abrir esa tarjeta en la lista (si está en la búsqueda, ahí; si no, en su pestaña)
+// Abrir ese cambio en la lista (desplegado) y llevarlo a la vista
 function irATarjeta(id) {
     ABIERTAS.add(id);
-    let el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
-    if (!el) { QLISTA = ''; $('qLista').value = ''; $('lbusq').hidden = true; const t = PEND.some(x => x.id === id) ? 'pend' : 'hechos'; if (TAB !== t) cambiarTab(t); }
+    if (!document.querySelector(`.fila[data-id="${CSS.escape(id)}"]`)) { QLISTA = ''; $('qLista').value = ''; $('qCerrar').hidden = true; }
     pintar();
-    el = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`);
+    const el = document.querySelector(`.fila[data-id="${CSS.escape(id)}"]`);
     if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('brilla'); setTimeout(() => el.classList.remove('brilla'), 1800); }
 }
 
@@ -1233,56 +1267,119 @@ function coincideQ(c, pal) {
         ...its.map(i => [i.n, i.c, i.t, i.nuevo && i.nuevo.n, i.nuevo && i.nuevo.c].join(' '))].join(' '));
     return pal.every(p => hay.includes(p));
 }
+// ══ LA LISTA (19-12-2026): una sola, por nº de caso (el más nuevo arriba). Ya no hay Pendientes/Hechos:
+//    todo se imprime en la oficina al cargarlo. Cerrada = un renglón (nº · quién · día + "Lleva … / Trae …");
+//    tocar = se despliega con las fotos y 🖨️ Imprimir · 📅 Día · ✏️ Editar · ⋯ (lo que casi no se usa)
+// Lo que se RETIRA, como lista {n, c, t, q} (o {txt} si no se sabe qué es)
+function traeLista(c) {
+    if (!c.traer) return [];
+    const its = c.items || [];
+    if (CON_NUEVO.has(c.motivo)) return its.filter(i => i.nuevo).map(i => ({ n: i.n, c: i.c, t: i.t, q: +i.q || 1, img: i.img }));
+    if (c.motivo === 'confusion' || c.motivo === 'otracosa')
+        return c.con && c.con.items && c.con.items.length ? c.con.items : [{ txt: c.motivo === 'confusion' ? 'lo que le llegó por error' : 'lo que le mandamos por error' }];
+    return its.filter(i => i.sel).map(i => ({ n: i.n, c: i.c, t: i.t, q: +(i.qv || i.q) || 1, img: i.img }));
+}
+// Lo que se LLEVA con su foto (loQueSale no la trae)
+function llevaLista(c) {
+    const its = c.items || [];
+    return CON_NUEVO.has(c.motivo)
+        ? its.filter(i => i.nuevo).map(i => ({ n: i.nuevo.n || i.n, c: i.nuevo.c || i.c, t: i.nuevo.t || i.t, q: +i.q || 1, img: i.nuevo.img || i.img }))
+        : its.filter(i => i.sel).map(i => ({ n: i.n, c: i.c, t: i.t, q: +(i.qv || i.q) || 1, img: i.img }));
+}
+// Un artículo en chiquito: foto + "Blanco · L" + el nombre abajo
+const miniIt = i => i.txt ? `<div class="mi"><span class="mi-t"><small style="white-space:normal">${esc(i.txt)}</small></span></div>`
+    : `<div class="mi">${i.img ? `<img loading="lazy" src="${esc(i.img)}" alt="">` : '<span class="sinf">👕</span>'}` +
+      `<span class="mi-t"><b>${esc([i.c, i.t].filter(Boolean).join(' · ') || i.n || '—')}</b><small>${esc(i.n || '')}</small></span>` +
+      ((+i.q || 1) > 1 ? `<i>×${+i.q}</i>` : '') + `</div>`;
+// "Blanco L, Lila L · Top Alg - Lycra" (el color y talle primero: es lo que importa; el artículo atrás y gris)
+function cortito(list, sinArt) {
+    const g = new Map();
+    list.forEach(i => {
+        if (i.txt) return g.set(i.txt, null);
+        const n = String(i.n || '').trim();
+        if (!g.has(n)) g.set(n, []);
+        g.get(n).push(((+i.q || 1) > 1 ? (+i.q) + '× ' : '') + [i.c, i.t].filter(Boolean).join(' '));
+    });
+    return [...g].map(([n, vs]) => vs ? `<em>${esc(vs.filter(Boolean).join(', ') || n)}</em>` + (n && !(sinArt && sinArt.has(n)) && vs.some(Boolean) ? ` · ${esc(n)}` : '') : esc(n)).join(' + ');
+}
+function filaHTML(c, avisos) {
+    const x = c.extra || {}, caso = casoDe(c), m = MOTIVOS[c.motivo] || MOTIVOS.otro, ent = esEntrega(c);
+    const lleva = loQueSale(c), trae = traeLista(c);
+    const nMsg = MSG_N.get(claveMsg(c)) || 0, h = hoyAR();
+    const dia = c.fecha === h ? 'hoy' : c.fecha > h ? 'prox' : '';
+    const sinImp = !caso && c.estado === 'pendiente';
+    const top = `<div class="f-top" data-toggle="1">` +
+        `<span class="f-num${caso ? '' : sinImp ? ' sin imp' : ' sin'}">${caso ? esc(caso) : sinImp ? 'falta<br>imprimir' : 'sin nº'}</span>` +
+        `<span class="f-cu"><span class="f-n">${c.cuenta ? `<span class="cta ${esc(c.cuenta)}">${esc(String(c.cuenta).toUpperCase())}</span>` : ''}` +
+            `<b>${esc(c.nick || c.comprador || '—')}</b>` +
+            (ent ? '<span class="chip ent">ENTREGA</span>' : '') + (nMsg ? `<span class="chip msg">💬 ${nMsg}</span>` : '') +
+            (alertaActiva(c) || casoRepetido(c) || (avisos && avisos.has(c.id)) ? '<span class="chip warn">⚠️</span>' : '') +
+            (tareaAbierta(c) ? '<span class="chip ent">⏳</span>' : '') + `</span>` +
+            (lleva.length ? `<span class="f-l"><i class="ll">Lleva</i>${cortito(lleva)}</span>` : `<span class="f-l">${m.ico} ${esc(m.txt)}</span>`) +
+            (trae.length ? `<span class="f-l"><i class="tr">Trae</i>${cortito(trae, new Set(lleva.map(i => String(i.n || '').trim())))}</span>` : '') +
+        `</span>` +
+        `<span class="f-dia ${dia}"><small>${esc(c.fecha === h ? 'hoy' : c.fecha === sumarDias(h, 1) ? 'mañana' : DIAS[diaSem(c.fecha)].slice(0, 3))}</small><b>${esc(ddmm(c.fecha))}</b></span></div>`;
+    if (!ABIERTAS.has(c.id)) return `<div class="fila" data-id="${esc(c.id)}">${top}</div>`;
+    const llL = llevaLista(c);
+    const ecomOk = !descPendiente(c) && lleva.some(i => i.sku), ecomFalta = descPendiente(c) && !!caso;
+    const con = c.motivo === 'confusion' && c.con
+        ? `<div class="c-sub">🔀 Se cruzó con <b style="color:var(--text)">${esc(c.con.numero ? c.con.numero + ' · ' : '')}${esc(c.con.nick || c.con.comprador || '')}</b></div>` : '';
+    const av = (avisos && avisos.get(c.id)) || [];
+    return `<div class="fila abierta" data-id="${esc(c.id)}">${top}<div class="f-det">` +
+        `<div class="c-sub" style="margin-top:10px">${m.ico} ${esc(m.txt)}${c.comprador ? ` · 👤 ${esc(c.comprador)}` : ''}</div>` + con +
+        `<div class="f-cols${trae.length ? '' : ' uno'}">` +
+            `<div class="c-sec lleva"><h4>📦 Le llevamos</h4>${llL.map(miniIt).join('') || '<div class="ayuda">—</div>'}</div>` +
+            (trae.length ? `<div class="c-sec retira"><h4>↩ Le retiramos</h4>${trae.map(miniIt).join('')}</div>` : '') + `</div>` +
+        (c.nota ? `<div class="c-nota">📝 ${esc(c.nota)}</div>` : '') +
+        av.map(a => `<div class="ok-chip rep" style="margin-top:8px;display:block">⚠️ ${esc(a)}</div>`).join('') +
+        (tareaAbierta(c) ? `<div class="c-extra"><span class="ok-chip corre">⏳ Haciéndose en la nube…</span></div>` : '') +
+        (casoRepetido(c) ? `<div class="c-extra"><button class="ok-chip rep" data-acc="casonuevo">⚠️ El caso ${esc(caso)} es de otro cambio · tocá para hacer uno nuevo</button></div>` : '') +
+        (ecomFalta ? `<div class="f-mas" style="display:flex"><button data-acc="ecom">➖ Descontar de Ecom</button><button data-acc="marcar">✓ Ya está descontado</button></div>` : '') +
+        `<div class="f-acc"><button class="${caso ? '' : 'pri'}" data-acc="etiqueta">🖨️ Imprimir</button>` +
+            `<button data-acc="mover">📅 Día</button><button data-acc="editar">✏️ Editar</button>` +
+            `<button class="mas" data-acc="mas" title="Más">⋯</button></div>` +
+        `<div class="f-mas"><button data-hist="${esc(c.id)}">📜 Historial de la venta</button>` +
+            `<button data-acc="mensajes">💬 Mensajes${nMsg ? ' · ' + nMsg : ''}</button>` +
+            `<button data-acc="wa">📤 WhatsApp</button><button class="rojo" data-acc="borrar">🗑 Borrar</button></div>` +
+        `<div class="f-meta">${c.venta ? `<button class="chip-cp" data-venta="${esc(c.venta)}" title="Tocá: abrir la venta · mantené: copiar">🧾 #${esc(c.venta)} ↗</button>` : ''}` +
+            (c.nick ? `<button class="chip-cp" data-copiar="${esc(c.nick)}">@${esc(c.nick)}</button>` : '') +
+            `<span>Cargado ${esc(cuandoTxt(c.creado))}${ecomOk ? ' · <b style="color:var(--green)">✓ Ecom descontado</b>' : ''}</span></div>` +
+        `</div></div>`;
+}
 function pintar() {
     contarPorVenta();
-    pintarResumen();
     pintarAlertas();
     const el = $('lista');
-    if (QLISTA.trim()) {
-        const pal = normQ(QLISTA).split(/\s+/).filter(Boolean);
-        const res = [...PEND, ...HECHOS].filter(c => coincideQ(c, pal));
-        // agrupado por venta: arriba de cada una, 📜 su historial (todos sus cambios, aunque no coincidan)
-        const grupos = new Map();
-        res.forEach(c => { const k = String(c.venta || c.envio || c.id); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(c); });
-        el.innerHTML = `<div class="grupo-t"><b>🔎 ${res.length} resultado${res.length === 1 ? '' : 's'}</b><span>pendientes y hechos</span></div>` +
-            ([...grupos.values()].map(cs => {
-                const c = cs[0], n = cambiosDeVenta(c).length;
-                return `<div class="grupo-v"><span>👤 <b>${esc(c.nick || c.comprador || '—')}</b> · venta …${esc(String(c.venta || '').slice(-6))}</span>` +
-                    `<button class="btn2" data-hist="${esc(c.id)}">📜 Historial${n > 1 ? ` · ${n} cambios` : ''}</button></div>` + cs.map(cardHTML).join('');
-            }).join('') || `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`);
+    const todos = [...PEND, ...HECHOS].filter(c => c.estado !== 'borrado');
+    if (!todos.length) {
+        el.innerHTML = !HECHOS_CARGADOS ? '<div class="cargando">Cargando…</div>'
+            : bannerAvisos() + `<div class="vacio"><big>🔁</big>Todavía no hay cambios.<br>Tocá <b>＋ Nuevo cambio</b> para cargar uno.</div>`;
         return;
     }
-    if (TAB === 'hist') {
-        if (!HECHOS_CARGADOS && !HECHOS.length) { el.innerHTML = '<div class="cargando">Cargando el historial…</div>'; return; }
-        el.innerHTML = `<div class="hfiltro"><input id="qHist" type="search" inputmode="search" placeholder="Nº de caso o usuario (ej. 305)" value="${esc(QHIST)}" autocomplete="off"></div>` +
-            `<div id="histFilas">${histFilasHTML()}</div>`;
-        return;
-    }
-    if (TAB === 'hechos') {
-        if (!HECHOS_CARGADOS && !HECHOS.length) { el.innerHTML = '<div class="cargando">Cargando hechos…</div>'; return; }
-        if (!HECHOS.length) { el.innerHTML = '<div class="vacio"><big>✅</big>Todavía no hay cambios hechos.</div>'; return; }
-        const porDia = new Map();
-        HECHOS.forEach(c => { const d = String(c.hecho_en || '').slice(0, 10); if (!porDia.has(d)) porDia.set(d, []); porDia.get(d).push(c); });
-        el.innerHTML = [...porDia].map(([d, cs]) => `<div class="grupo-t"><b>${esc(relDia(d) || DIAS[diaSem(d)] || '')}</b><span>${esc(ddmm(d))}</span><i>${cs.length}</i></div>` + cs.map(cardHTML).join('')).join('');
-        return;
-    }
-    if (!PEND.length) {
-        el.innerHTML = bannerAvisos() + `<div class="vacio"><big>🎉</big>No hay cambios pendientes.<br>Tocá <b>＋ Nuevo cambio</b> para cargar uno.</div>`;
-        return;
-    }
-    const h = hoyAR(), grupos = new Map();
-    const atr = PEND.filter(c => c.fecha < h);
-    if (atr.length) grupos.set('atr', atr);
-    PEND.filter(c => c.fecha >= h).forEach(c => { if (!grupos.has(c.fecha)) grupos.set(c.fecha, []); grupos.get(c.fecha).push(c); });
-    el.innerHTML = bannerAvisos() + [...grupos].map(([k, cs]) => {
-        const tit = k === 'atr' ? `<div class="grupo-t atr"><b>⚠️ Atrasados</b><span>quedaron sin hacer</span><i>${cs.length}</i></div>`
-            : `<div class="grupo-t${k === h ? ' hoy' : ''}"><b>${esc(relDia(k) || DIAS[diaSem(k)])}</b><span>${esc(relDia(k) ? nombreDia(k) : ddmm(k))}</span><i>${cs.length}</i></div>`;
-        return tit + cs.map(cardHTML).join('');
+    // ⚠️ "¿se eligió bien el artículo?": la historia de cada venta se arma una sola vez
+    const vistas = new Set(), avisos = new Map();
+    todos.forEach(c => {
+        const k = String(c.venta || c.envio || c.id); if (vistas.has(k)) return; vistas.add(k);
+        historiaVenta(cambiosDeVenta(c)).pasos.forEach(p => { if (p.av.length) avisos.set(p.c.id, p.av); });
+    });
+    const pal = normQ(QLISTA).replace(/#/g, ' ').split(/\s+/).filter(Boolean);
+    const L = pal.length ? todos.filter(c => coincideQ(c, pal)) : todos;
+    // arriba lo que falta imprimir; después por nº de caso (el más nuevo primero); al final los viejos sin número
+    const rk = c => casoDe(c) ? 1 : c.estado === 'pendiente' ? 0 : 2;
+    L.sort((a, b) => rk(a) - rk(b) || numCaso(casoDe(b)) - numCaso(casoDe(a)) || String(b.creado || '').localeCompare(String(a.creado || '')));
+    let h = bannerAvisos();
+    if (pal.length) h += `<div class="grupo-t"><b>🔎 ${L.length} resultado${L.length === 1 ? '' : 's'}</b></div>`;
+    let viejos = false;
+    h += L.map(c => {
+        const sep = !viejos && rk(c) === 2 && !pal.length ? (viejos = true, `<div class="grupo-t"><b>Sin número de caso</b><span>de antes de las etiquetas</span></div>`) : '';
+        return sep + filaHTML(c, avisos);
     }).join('');
+    if (pal.length && !L.length) h += `<div class="vacio"><big>🔎</big>No encontré cambios con "${esc(QLISTA.trim())}".</div>`;
+    if (HECHOS.length >= 150 && !pal.length) h += '<div class="ayuda" style="text-align:center;margin:10px 0">Se muestran los últimos 150.</div>';
+    el.innerHTML = h;
 }
 
 function pintarClave(mal) {
-    $('resumen').innerHTML = '';
     $('lista').innerHTML = `<div class="clave-box"><big style="font-size:40px">🔑</big>` +
         `<p>Para guardar los cambios en la nube poné la <b>clave del historial de preparación</b> (la misma que usa el Resumen). <b>No es</b> la clave del stock de Ecom.</p>` +
         (mal ? `<p style="color:#ef4444;font-weight:800">❌ Esa clave no es: probá de nuevo (ojo mayúsculas).</p>` : '') +
@@ -1355,10 +1452,11 @@ $('lista').addEventListener('click', async e => {
     if (hb) { const c = buscarC(hb.dataset.hist); if (c) abrirHistorial(c); return; }
     if (e.target.closest('[data-avisos]')) return abrirAvisos();
     if (e.target.closest('[data-avisos-x]')) { try { localStorage.setItem(PUSH_OCULTO, '1'); } catch (err) {} return pintar(); }
-    const card = e.target.closest('.card');
-    if (card && e.target.closest('[data-toggle]')) {         // tocar la tarjeta → se abre / se cierra
-        const ab = card.classList.toggle('abierta');
-        if (ab) ABIERTAS.add(card.dataset.id); else ABIERTAS.delete(card.dataset.id);
+    const card = e.target.closest('.fila');
+    if (card && e.target.closest('[data-toggle]')) {         // tocar el renglón → se despliega / se cierra
+        const id = card.dataset.id;
+        if (ABIERTAS.has(id)) ABIERTAS.delete(id); else ABIERTAS.add(id);
+        pintar();
         return;
     }
     const b = e.target.closest('[data-acc]');
@@ -1366,8 +1464,7 @@ $('lista').addEventListener('click', async e => {
     const id = card.dataset.id, c = PEND.find(x => x.id === id) || HECHOS.find(x => x.id === id);
     if (!c) return;
     const acc = b.dataset.acc;
-    if (acc === 'hecho') return cambiarEstado(c, 'hecho', `✅ Cambio de ${c.nick || c.comprador} hecho`, true);
-    if (acc === 'volver') return cambiarEstado(c, 'pendiente', 'Volvió a pendientes');
+    if (acc === 'mas') return card.classList.toggle('mas-on');
     if (acc === 'borrar') { if (confirm(`¿Borrar el cambio de ${c.nick || c.comprador}?`)) cambiarEstado(c, 'borrado', '🗑 Borrado', true); return; }
     if (acc === 'editar') return abrirForm(c);
     if (acc === 'mensajes') return abrirMensajes(c);
@@ -1949,13 +2046,17 @@ $('btnGuardar').onclick = async () => {
     if (E && !E.cargando) datos.extra.etq = Object.fromEntries(ETQ_CAMPOS.map(k => [k, String(E.f[k] || '')]));   // teléfono, valor, dirección
     if (datos.motivo !== 'confusion' && datos.motivo !== 'otracosa') datos.con = null;
     const btn = $('btnGuardar'); btn.disabled = true; btn.textContent = 'Guardando…';
+    const previo = !F._nuevo ? buscarC(F.id) : null;
     try {
         const c = await guardarEnNube(datos);
         reemplazar(c);
         cerrarForm();
-        toast(`✓ Guardado para el ${nombreDia(c.fecha)}`);
-        if (TAB !== 'pend') cambiarTab('pend');
         if (E && E.imp.auto) procesarNuevo(c, E);
+        const caso = casoDe(c);
+        if (previo && caso) {                     // editado y ya impreso: el día va a Flex; reimprimir si querés
+            if (previo.fecha !== c.fecha) mandarANube(c, { fecha: { fechaEstimada: dmyIso(c.fecha) } });
+            toast(`✓ Guardado · ${caso} para el ${nombreDia(c.fecha)}`, '🖨️ Reimprimir', () => abrirEtiqueta(buscarC(c.id) || c), 8000);
+        } else toast(`✓ Guardado para el ${nombreDia(c.fecha)}`);
     } catch (e) {
         btn.disabled = false;
         toast(e.clave ? 'Falta la clave de la nube' : 'No se pudo guardar · revisá la conexión y probá de nuevo');
@@ -2518,8 +2619,7 @@ function opcionesHTML(c = ETQ.c, im = ETQ.imp) {
         ? `<button class="btn2 op-off" data-imp="${k}" disabled>✓ ${offTxt}</button>`
         : `<button class="btn2${im[k] ? ' on' : ''}" data-imp="${k}">${im[k] ? '☑' : '☐'} ${txt}</button>`;
     return op('grande', '📦 Etiqueta grande') + op('oficina', '🎫 Ticket oficina') +
-        op('ecom', '➖ Descontar de Ecom', yaDesc, loQueSale(c).some(i => i.sku) ? 'Ya descontado de Ecom' : 'Ecom: sin SKU') +
-        op('hecho', '✅ Marcar hecho', hecho, 'Ya está hecho');
+        op('ecom', '➖ Descontar de Ecom', yaDesc, loQueSale(c).some(i => i.sku) ? 'Ya descontado de Ecom' : 'Ecom: sin SKU');
 }
 function casoElegirHTML() {
     const x = ETQ.c.extra || {}, id = x.caso.id, rep = casoRepetido(ETQ.c);
@@ -2534,7 +2634,6 @@ function textoBotonEtq() {
     if (!x.caso) partes.push('crear caso'); else if (ETQ.casoNuevo) partes.push('crear caso nuevo');
     if (im.grande || im.oficina) partes.push('imprimir');
     if (im.ecom && descPendiente(ETQ.c)) partes.push('descontar Ecom');
-    if (im.hecho && ETQ.c.estado !== 'hecho') partes.push('marcar hecho');
     if (!partes.length) return 'Nada marcado';
     const t = partes.join(', ');
     return '▶ ' + t.charAt(0).toUpperCase() + t.slice(1);
@@ -2993,7 +3092,8 @@ async function mlPost(cta, path, body) {
 let _contando = false;
 async function cargarConteos(forzar) {          // de a 3; si cambió algún número, repinta
     if (_contando) return;
-    const lista = (TAB === 'hechos' ? HECHOS : PEND).filter(c => c.venta && c.cuenta && (forzar || !MSG_N.has(claveMsg(c))));
+    const desde = sumarDias(hoyAR(), -3);
+    const lista = [...PEND, ...HECHOS].filter(c => c.fecha >= desde && c.venta && c.cuenta && (forzar || !MSG_N.has(claveMsg(c))));
     if (!lista.length) return;
     _contando = true;
     let cambio = false, sig = 0;
@@ -3224,7 +3324,7 @@ function problemasDe(c) {
     const e = P.ecom;
     if (e && ['error', 'parcial', 'clave', 'sinclave', 'revisar'].includes(e.estado)) out.push({ txt: 'Ecom: ' + ({ error: 'no se pudo descontar', parcial: 'se descontó solo una parte',
         clave: 'la clave del stock no anduvo', sinclave: 'faltó la clave del stock', revisar: 'no se pudo confirmar si se descontó' }[e.estado]) + (e.error ? ` (${e.error})` : '') });
-    else if (c.estado === 'hecho' && descPendiente(c)) out.push({ txt: 'Está en Hechos pero falta descontar de Ecom' });
+    else if (c.estado === 'hecho' && descPendiente(c)) out.push({ txt: 'Falta descontar de Ecom' });
     return out;
 }
 function alertaActiva(c) { const p = problemasDe(c); return p.some(x => !x.info) && !alVistas().has(alKey(c)); }
@@ -3246,7 +3346,7 @@ function abrirAlertas() {
         (L.length ? L.map(({ c, p }) => {
             const x = c.extra || {}, soloInfo = p.every(i => i.info);
             return `<div class="al-card${soloInfo ? ' info' : ''}"><div class="al-t">${esc(c.nick || c.comprador || '—')}${x.caso ? ` · ${esc(x.caso.id)}` : ''}` +
-                `<small>${c.estado === 'hecho' ? 'en Hechos' : esc(relDia(c.fecha) || nombreDia(c.fecha))}</small></div>` +
+                `<small>${esc(relDia(c.fecha) || nombreDia(c.fecha))}</small></div>` +
                 `<ul>${p.map(i => `<li>${esc(i.txt)}</li>`).join('')}</ul><div class="al-b">` +
                 (soloInfo ? '' : `<button class="btn2 amarillo" data-al-re="${esc(c.id)}">🔁 Reintentar</button>`) +
                 `<button class="btn2" data-al-ver="${esc(c.id)}">Ver</button>` +
@@ -3261,28 +3361,13 @@ function abrirAlertas() {
         delete $('subIn').dataset.panel;
         if (id.alRe) return abrirEtiqueta(c, { soloFallas: true });
         cerrarSub();
-        cambiarTab(c.estado === 'hecho' ? 'hechos' : 'pend');
-        ABIERTAS.add(c.id); pintar();
-        const el = document.querySelector(`.card[data-id="${CSS.escape(c.id)}"]`); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        irATarjeta(c.id);
     };
 }
 $('btnAlertas').onclick = () => abrirAlertas();
 
-function cambiarTab(t) {
-    TAB = t;
-    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    pintar();
-    cargarConteos(false);
-    if ((t === 'hechos' || t === 'hist') && !HECHOS_CARGADOS) refrescar(true);
-}
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => cambiarTab(b.dataset.tab));
-$('btnBuscar').onclick = () => {
-    const box = $('lbusq');
-    if (!box.hidden && !QLISTA) { box.hidden = true; return; }
-    box.hidden = false; $('qLista').focus();
-};
-$('qLista').oninput = e => { QLISTA = e.target.value; pintar(); };
-$('qCerrar').onclick = () => { QLISTA = ''; $('qLista').value = ''; $('lbusq').hidden = true; pintar(); };
+$('qLista').oninput = e => { QLISTA = e.target.value; $('qCerrar').hidden = !QLISTA; pintar(); };
+$('qCerrar').onclick = () => { QLISTA = ''; $('qLista').value = ''; $('qCerrar').hidden = true; pintar(); };
 $('btnRefrescar').onclick = () => { if (!CARGANDO) refrescar(); };
 $('btnNuevo').onclick = () => { if (!clave()) return pintarClave(); abrirForm(null); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vaciarCola(); if (!document.hidden && !CARGANDO && !$('hoja').classList.contains('open')) refrescar(); });
@@ -3301,7 +3386,7 @@ window.addEventListener('popstate', () => {
 });
 
 leerCache();
-if (PEND.length) pintar();
+if (PEND.length || HECHOS.length) pintar();
 refrescar();
 setTimeout(vaciarCola, 1500);                 // lo que quedó sin mandar a la nube (sin señal)
 cargarCatalogo().then(() => { if (F) pintarForm(); if (clave()) pintar(); });

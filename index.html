@@ -996,10 +996,11 @@ function cardHTML(c) {
             (descPendiente(c) ? `<button data-acc="ecom">➖ Ecom</button><button data-acc="marcar" title="Ya está descontado o no hace falta (no toca Ecom)">✓ Marcar</button>` : '') +
             `<button data-acc="wa" title="Compartir por WhatsApp">📤</button><button data-hist="${esc(c.id)}" title="Historial de los cambios de esta venta">📜</button></div>` +
         (hecho
-            ? `<div class="c-meta">✅ Hecho ${esc(cuandoTxt(c.hecho_en))} · era para el ${esc(nombreDia(c.fecha))}</div>` +
-              `<div class="c-acc"><button class="volver-btn" data-acc="volver">↩ Volver a pendientes</button>${btnMsgs}</div>`
+            ? `<div class="c-meta">✅ Hecho ${esc(cuandoTxt(c.hecho_en))} · ${c.fecha >= hoyAR() ? 'sale el' : 'era para el'} ${esc(nombreDia(c.fecha))}</div>` +
+              `<div class="c-acc"><button class="volver-btn" data-acc="volver">↩ Volver a pendientes</button>${btnMsgs}` +
+              `<button data-acc="mover" title="Cambiar el día">📅</button></div>`
             : `<div class="c-acc"><button class="hecho-btn" data-acc="hecho">✅ Hecho</button>${btnMsgs}` +
-              `<button data-acc="mover" title="Pasar a otro día">📅</button><button data-acc="editar" title="Editar">✏️</button>` +
+              `<button data-acc="mover" title="Cambiar el día">📅</button><button data-acc="editar" title="Editar">✏️</button>` +
               `<button data-acc="borrar" title="Borrar">🗑</button></div>` +
               `<div class="c-meta">Cargado ${esc(cuandoTxt(c.creado))}${c.actualizado && c.actualizado !== c.creado ? ' · editado ' + esc(cuandoTxt(c.actualizado)) : ''}</div>`) +
         `</div></div>`;
@@ -1375,21 +1376,7 @@ $('lista').addEventListener('click', async e => {
     if (acc === 'wa') return compartirWA(c);
     if (acc === 'etiqueta') return abrirEtiqueta(c);
     if (acc === 'casonuevo') return abrirEtiqueta(c, { casoNuevo: true });
-    if (acc === 'mover') {
-        const ya = card.querySelector('.mover');
-        if (ya) { ya.remove(); return; }
-        const div = document.createElement('div');
-        div.className = 'mover dias';
-        div.innerHTML = habiles(6).map(d => `<button class="dia${d === c.fecha ? ' on' : ''}" data-mover="${d}"><small>${esc(relDia(d) || DIAS[diaSem(d)].slice(0, 3))}</small><b>${esc(ddmm(d))}</b></button>`).join('');
-        div.onclick = async ev => {
-            const d = ev.target.closest('[data-mover]'); if (!d) return;
-            ev.stopPropagation();
-            if (d.dataset.mover === c.fecha) { div.remove(); return; }
-            try { reemplazar(await guardarEnNube({ ...c, fecha: d.dataset.mover })); toast(`📅 Pasado al ${nombreDia(d.dataset.mover)}`); }
-            catch (err) { toast('No se pudo guardar'); }
-        };
-        card.querySelector('.c-acc').after(div);
-    }
+    if (acc === 'mover') return abrirCambiarDia(c);
 });
 
 // ══════════════════════════════════════════════════════════════════════════
@@ -2433,6 +2420,97 @@ function ticketHTML(f, caso, c) {
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
 }
 
+// ══ 📅 CAMBIAR EL DÍA (19-12-2026): la clienta lo pide para otro día → se cambia acá, en el caso de Flex
+//    (vence ese día y los "N días" del dashboard cuentan desde ahí: lo hace la nube, paso `fecha`) y sale
+//    un ticket de aviso en la oficina ("el caso #343 pasa al miércoles"). Sirve en Pendientes y en Hechos.
+function abrirCambiarDia(c) {
+    const caso = ((c.extra || {}).caso || {}).id || '';
+    const D = { fecha: c.fecha, imp: !!caso, nota: '' };          // sin caso todavía no se imprimió nada: el aviso no hace falta
+    const pinta = () => {
+        const dias = habiles(8), otro = !dias.includes(D.fecha), cambia = D.fecha !== c.fecha;
+        $('subIn').innerHTML = `<div class="sub-hd"><b>📅 Cambiar el día · ${esc(c.nick || c.comprador || '')}</b><button class="hdr-btn" data-cerrar>✕</button></div>` +
+            `<div class="ayuda" style="margin:0 0 10px">Ahora es para el <b style="color:var(--text)">${esc(fechaLargaIso(c.fecha))}</b>` +
+                `${caso ? ` · Caso <span class="mono" style="color:var(--yellow)">${esc(caso)}</span>` : ''}</div>` +
+            `<div class="dias">` + dias.map(d => `<button class="dia${d === D.fecha ? ' on' : ''}" data-cd="${d}"><small>${esc(relDia(d) || DIAS[diaSem(d)].slice(0, 3))}</small><b>${esc(ddmm(d))}</b></button>`).join('') +
+                `<label class="dia${otro ? ' on' : ''}" style="position:relative"><small>${otro ? esc(DIAS[diaSem(D.fecha)].slice(0, 3)) : 'otro'}</small><b>${otro ? esc(ddmm(D.fecha)) : '📅'}</b>` +
+                `<input type="date" id="cdOtro" value="${esc(D.fecha)}"></label></div>` +
+            `<button class="btn2${D.imp ? ' on' : ''}" data-cdimp style="width:100%;height:44px;margin-top:12px;text-align:left;padding:0 12px">${D.imp ? '☑' : '☐'} 🎫 Imprimir el aviso en la oficina</button>` +
+            (D.imp ? `<textarea class="nota" id="cdNota" style="min-height:54px;margin-top:8px" placeholder="Nota para el ticket (opcional): ej. la clienta no está el lunes">${esc(D.nota)}</textarea>` : '') +
+            `<div class="ayuda" style="margin:10px 2px">${cambia
+                ? `Pasa al <b style="color:var(--text)">${esc(fechaLargaIso(D.fecha))}</b>: se cambia acá` +
+                  (caso ? `, en el caso ${esc(caso)} de Flex (vence ese día y los días del dashboard cuentan desde ahí)` : '') +
+                  (D.imp ? ' y sale un ticket de aviso en la ticketera de la oficina' : '') + '.'
+                : 'Elegí el día nuevo.'}</div>` +
+            `<button class="guardar" id="cdOk"${cambia ? '' : ' disabled'}>${cambia ? `📅 Pasar al ${esc(nombreDia(D.fecha))}` : 'Elegí el día nuevo'}</button>`;
+    };
+    $('subIn').oninput = e => {
+        if (e.target.id === 'cdNota') D.nota = e.target.value;
+        if (e.target.id === 'cdOtro' && /^\d{4}-\d\d-\d\d$/.test(e.target.value)) {
+            D.fecha = e.target.value;
+            if (!esHabil(D.fecha)) toast(`Ojo: el ${nombreDia(D.fecha)} no es día hábil`);
+            pinta();
+        }
+    };
+    $('subIn').onclick = async e => {
+        const d = e.target.closest('[data-cd]');
+        if (d) { D.fecha = d.dataset.cd; return pinta(); }
+        if (e.target.closest('[data-cdimp]')) { D.imp = !D.imp; return pinta(); }
+        const ok = e.target.closest('#cdOk');
+        if (!ok || D.fecha === c.fecha) return;
+        ok.disabled = true; ok.textContent = 'Guardando…';
+        const antes = c.fecha, nueva = D.fecha;
+        let nuevo;
+        try { nuevo = await guardarEnNube({ ...c, fecha: nueva }); }
+        catch (err) { ok.disabled = false; ok.textContent = '📅 Probar de nuevo'; return toast('No se pudo guardar: ' + (err.message || err)); }
+        reemplazar(nuevo); cerrarSub();
+        toast(`📅 Pasado al ${nombreDia(nueva)}`);
+        const pasos = {};
+        if (caso) pasos.fecha = { fechaEstimada: dmyIso(nueva) };
+        if (D.imp) pasos.oficina = { html: ticketDiaHTML(nuevo, antes, nueva, caso, D.nota),
+            title: `Cambio de día ${caso} · ${nuevo.nick || nuevo.comprador || ''} → ${dmyIso(nueva).slice(0, 5)}`.replace(/\s+/g, ' ') };
+        if (Object.keys(pasos).length) mandarANube(nuevo, pasos);
+    };
+    pinta();
+    $('sub').classList.add('open');
+    $('subIn').scrollTop = 0;
+}
+// Ticket de aviso (ticketera de la oficina): "CAMBIO DE DÍA · caso #343 · antes lunes 21 ▼ pasa para el MIÉRCOLES 23"
+function ticketDiaHTML(c, antes, nueva, caso, nota) {
+    const e = (c.extra || {}).etq || {}, dt = detalleTexto(c), ent = esEntrega(c);
+    const [, nm, nd] = String(nueva).split('-').map(Number);
+    const impreso = new Date().toLocaleString('es-AR', { timeZone: TZ, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(',', '');
+    const css = `*{box-sizing:border-box;margin:0;padding:0}html,body{background:#fff}
+.t{width:265px;padding:2px 3px 8px;color:#000;font-family:"Segoe UI",Roboto,Arial,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 0 6px;border-bottom:3px solid #000}
+.top .ti{font-size:23px;font-weight:900;line-height:1.02;letter-spacing:.01em}.top .ti small{display:block;font-size:12px;letter-spacing:.16em;margin-top:4px}
+.top .cs{background:#000;color:#fff;border-radius:7px;padding:3px 9px 5px;text-align:center;line-height:1}
+.top .cs small{display:block;font-size:10px;font-weight:900;letter-spacing:.14em;margin-bottom:2px}
+.top .cs b{font-family:Consolas,monospace;font-size:34px;font-weight:900}
+.antes{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 2px 2px;font-size:16px;font-weight:800}
+.antes span{font-size:11px;font-weight:900;letter-spacing:.1em}.antes s{text-decoration-thickness:2px}
+.fl{text-align:center;font-size:20px;font-weight:900;line-height:1;padding:2px 0 3px}
+.ahora{background:#000;color:#fff;border-radius:8px;padding:6px 8px 9px;text-align:center}
+.ahora span{display:block;font-size:12px;font-weight:900;letter-spacing:.14em;margin-bottom:3px}
+.ahora b{display:block;font-size:31px;font-weight:900;line-height:1.05;text-transform:uppercase}
+.ahora i{display:block;font-style:normal;font-size:18px;font-weight:800;margin-top:2px}
+.cli{padding:8px 1px 7px;line-height:1.25;border-bottom:2px solid #000}.cli b{display:block;font-size:16px;font-weight:900}.cli div{font-size:13px;font-weight:700}
+.lle{padding:6px 1px 0;font-size:13.5px;font-weight:700;line-height:1.3}.lle b{font-weight:900;letter-spacing:.04em}
+.nota{border:4px double #000;border-radius:8px;margin-top:10px;padding:6px 8px 8px;text-align:center}
+.nota p{font-size:19px;font-weight:900;line-height:1.2}
+.pie{font-size:11px;font-weight:600;text-align:center;margin-top:10px}`;
+    const body = `<div class="t"><div class="top"><div class="ti">CAMBIO<br>DE DÍA<small>${ent ? 'AVISO · ENTREGA' : 'AVISO'}</small></div><div class="cs"><small>CASO</small><b>${esc(caso || '—')}</b></div></div>` +
+        `<div class="antes"><span>ANTES</span><s>${esc(fechaLargaIso(antes))}</s></div>` +
+        `<div class="fl">▼</div>` +
+        `<div class="ahora"><span>PASA PARA EL</span><b>${esc(DIAS[diaSem(nueva)])}</b><i>${nd} de ${esc(MESES[nm - 1])}</i></div>` +
+        `<div class="cli"><b>${esc(e.nombre || c.comprador || '—')}</b><div>${esc(c.nick || '')}${c.cuenta ? ' · ' + esc(String(c.cuenta).toUpperCase()) : ''}</div>` +
+            (e.zona ? `<div>${esc(e.zona)}</div>` : '') + `</div>` +
+        (dt.lleva.length ? `<div class="lle"><b>LLEVA:</b> ${dt.lleva.map(esc).join(' · ')}</div>` : '') +
+        (dt.retira.length ? `<div class="lle"><b>RETIRA:</b> ${dt.retira.map(esc).join(' · ')}</div>` : '') +
+        (String(nota || '').trim() ? `<div class="nota"><p>${esc(String(nota).trim())}</p></div>` : '') +
+        `<div class="pie">Venta #${esc(c.venta || '')} · impreso ${esc(impreso)}</div></div>`;
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`;
+}
+
 // Las 4 opciones (tildadas = se hacen al tocar el botón)
 function opcionesHTML(c = ETQ.c, im = ETQ.imp) {
     const yaDesc = !descPendiente(c), hecho = c.estado === 'hecho';
@@ -2574,6 +2652,13 @@ function pintarTarea(R, c, info) {
         else if (st.estado === 'ok') R.paso('caso', '✅', `Caso ${st.id} ${st.dup ? 'ya estaba abierto en Flex' : 'creado en Flex'}`, esc(info.casoDet || ''));
         else R.paso('caso', '❌', 'No se pudo crear el caso en Flex', esc(st.error || '') + '<br>No se imprimió ni se descontó nada.');
     } else if (info.conCaso && x.caso) R.paso('caso', '✅', `Caso ${x.caso.id}`, 'Ya estaba creado en Flex');
+    if (P.fecha) {
+        const st = P.fecha, fd = String(st.fechaEstimada || '').slice(0, 5);
+        if (st.estado === 'pendiente') R.paso('fecha', '⏳', `Cambiando el día en el caso ${esc(st.caso || '')}…`);
+        else if (st.estado === 'reintentar') R.paso('fecha', '🔄', 'Flex no respondió: se vuelve a probar sola', `${esc(st.error || '')}<br>Intento ${(st.intentos || 0) + 1} a las ${hms(st.prox)}.`);
+        else if (st.estado === 'ok') R.paso('fecha', '✅', `Caso ${esc(st.caso || '')}: ahora vence el ${esc(fd)}`, st.antes ? `Antes: ${esc(String(st.antes).slice(0, 5))}` : '');
+        else R.paso('fecha', '❌', 'No se cambió el día en Flex', esc(st.error || ''));
+    }
     for (const k of ['grande', 'oficina']) {
         const st = P[k]; if (!st) continue;
         const E = {
@@ -2640,6 +2725,8 @@ function partesTarea(c) {
     if (P.caso) ps.push({ ok: `✓ Caso ${P.caso.id || ''}`, pendiente: '… creando el caso', reintentar: `🔄 Flex no respondió (reintenta ${hms(P.caso.prox)})`,
         error: '✗ no se creó el caso' }[P.caso.estado] || '');
     else if (x.caso) ps.push('Caso ' + x.caso.id);
+    if (P.fecha) ps.push({ ok: `✓ Flex: vence el ${String(P.fecha.fechaEstimada || '').slice(0, 5)}`, pendiente: '… cambiando el día en Flex',
+        reintentar: `🔄 Flex no respondió (reintenta ${hms(P.fecha.prox)})`, error: '✗ no se cambió el día en Flex' }[P.fecha.estado] || '');
     ['grande', 'oficina'].forEach(k => {
         const st = P[k]; if (!st) return;
         const n = k === 'grande' ? 'etiqueta' : 'ticket', a = k === 'grande' ? 'a' : 'o';
@@ -3120,13 +3207,14 @@ const alKey = c => `${c.id}|${(((c.extra || {}).tarea) || {}).id || ''}|${c.esta
 function problemasDe(c) {
     const x = c.extra || {}, t = x.tarea, out = [];
     if (!t || c.estado === 'borrado') return out;
-    const P = t.pasos || {}, NOM = { grande: 'Etiqueta grande', oficina: 'Ticket de la oficina', caso: 'Caso de Flex', ecom: 'Ecom' };
+    const P = t.pasos || {}, NOM = { grande: 'Etiqueta grande', oficina: 'Ticket de la oficina', caso: 'Caso de Flex', ecom: 'Ecom', fecha: 'Día en Flex' };
     if (!t.fin) {
         const re = Object.keys(P).filter(k => P[k] && (P[k].estado === 'reintentar' || P[k].estado === 'verificar'));
         if (re.length) out.push({ info: true, txt: '🔄 Se está reintentando solo: ' + re.map(k => NOM[k] || k).join(', ') });
         return out;
     }
     if (P.caso && P.caso.estado === 'error') out.push({ txt: 'No se pudo crear el caso en Flex' + (P.caso.error ? ': ' + P.caso.error : '') + ' (no se imprimió ni se descontó)' });
+    if (P.fecha && P.fecha.estado === 'error') out.push({ txt: `No se cambió el día en el caso ${P.fecha.caso || ''} de Flex` + (P.fecha.error ? ` (${P.fecha.error})` : '') });
     ['grande', 'oficina'].forEach(k => {
         const st = P[k]; if (!st) return;
         if (st.estado === 'offline') out.push({ txt: `${NOM[k]}: no se imprimió (la impresora no contestó, se probó ${(st.intentos || 0) + 1} veces)` });
